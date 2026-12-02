@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indent Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly classroom arcade with Blooket energy, but the code reads like a real editor
+   IDEA: a game-show console with an IDE window bolted into the middle of it
+   PICTURE: the question's code panel with indent guides at every level, big and central; four chunky answer tiles
+   COLOUR+TYPE: cobalt field, sunflower accent, four answer colours; Titan One titles, Nunito body, JetBrains Mono code
+   LAYOUT: top bar, one column up to 1100px, answers in an auto-fit grid that stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#2347d6,#0d1a52);--bg2:light-dark(#1b39b3,#081238);--card:light-dark(#fff,#16245e);--ink:light-dark(#121a3a,#eef2ff);--mute:light-dark(#5a6488,#a9b4e0);--line:light-dark(#dfe4f5,#2a3a80);--field:light-dark(#f4f6fd,#0f1a4a);--soft:light-dark(#eef1fb,#22317a);--acc:#ffd23f;--code:#11131b;--y:#ffc93c;--b:#3cc0ff;--g:#43d17f;--r:#ff6b78}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:var(--bg2)}
+.logo{font:28px 'Titan One',sans-serif;color:var(--acc);background:none;border:0;padding:0;cursor:pointer}
+.tag{opacity:.8;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 90px}
+h1,h2{font-family:'Titan One',sans-serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(21px,2.6vw,26px)}
+.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(16px,2.5vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.btn{font:800 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:#fff;color:#16205a;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s;white-space:nowrap}
+.panel .btn{background:var(--soft);color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.pri,.panel .btn.pri{background:var(--acc);color:#2a2000}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.big{font-size:20px;padding:14px 28px;margin-top:22px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.setc p{color:var(--mute);margin:0 0 14px}
+label{display:block;margin:12px 0}
+input[type=text],textarea,select{font:16px Nunito,sans-serif;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;margin-top:4px}
+textarea{resize:vertical;overflow:hidden}
+.codeta{font:15px/1.5 'JetBrains Mono',monospace;tab-size:4;white-space:pre;overflow-x:auto;background:var(--code);color:#e6e9f5;border-color:#2b2f40}
+label.ck{display:inline-flex;gap:8px;align-items:center;font-weight:700;cursor:pointer;min-height:44px;margin:0 16px 0 0}
+label.ck input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.muted{color:var(--mute)}
+.warn{background:#ffe3e6;color:#8a0f1d;border-radius:10px;padding:8px 12px;font-weight:700;margin:10px 0 0}
+.warn:empty{display:none}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;margin:8px 0}
+.arow textarea{margin:0}.arow label.ck{margin:0}
+.sw{width:22px;height:22px;border-radius:6px;display:inline-block}
+/* code */
+pre.code{margin:0;background:var(--code);color:#e6e9f5;border-radius:12px;padding:14px 16px;font:16px/1.6 'JetBrains Mono',monospace;overflow-x:auto;counter-reset:n;text-align:left;width:100%}
+pre.code .ln{display:block;min-height:1.6em;white-space:pre}
+pre.nums .ln::before{counter-increment:n;content:counter(n);display:inline-block;width:2.2ch;margin-right:1.6ch;text-align:right;color:#5b6283}
+.ig{display:inline-block;white-space:pre;box-shadow:inset 1px 0 0 rgba(140,165,255,.4)}
+.dot{color:#5d6482}
+.k{color:#ff7ab2}.s{color:#9be37a}.n{color:#ffc66d}.c{color:#7b83a6;font-style:italic}.f{color:#6cc7ff}
+/* play */
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.turn{font:clamp(22px,3vw,30px)/1.1 'Titan One',sans-serif;color:var(--acc)}
+.chip{background:rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.chip.on{background:var(--acc);color:#2a2000}
+.scores{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:14px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .1s linear}
+.q{font-size:clamp(20px,2.4vw,26px);font-weight:900;margin:0 0 14px;white-space:pre-wrap}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:18px}
+.a{position:relative;text-align:left;border:0;border-radius:16px;padding:14px 14px 14px 56px;font:800 19px/1.35 Nunito,sans-serif;color:#151a2e;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.28);min-height:84px;display:flex;flex-direction:column;justify-content:center;transition:transform .1s,opacity .2s}
+.a:hover:not(:disabled){transform:translateY(-2px)}
+.a.c0{background:var(--y)}.a.c1{background:var(--b)}.a.c2{background:var(--g)}.a.c3{background:var(--r)}
+.a .key{position:absolute;left:12px;top:14px;width:32px;height:32px;border-radius:9px;background:rgba(0,0,0,.18);display:grid;place-items:center;font:17px 'Titan One',sans-serif}
+.a pre.code{font-size:15px}
+.a:disabled{cursor:default}
+.a.dim{opacity:.35}.a.right{outline:5px solid #fff;outline-offset:3px}.a.picked{opacity:.75;outline:4px dashed #fff;outline-offset:3px}
+.fb{margin-top:20px;text-align:center}
+.fb h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.chests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:560px;margin:14px auto 0}
+.chest{border:0;border-radius:16px;background:var(--soft);color:var(--ink);padding:12px 8px;cursor:pointer;font:800 16px Nunito,sans-serif;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.chest svg{width:72px;height:60px}
+.chest.got{background:var(--acc);color:#2a2000;animation:pop .35s}
+.chest:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.seg{display:inline-flex;background:var(--field);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:800 15px Nunito,sans-serif;border:0;background:none;color:var(--ink);border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#2a2000}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.podium{display:grid;gap:10px;margin-bottom:20px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 20px}
+.place{font:28px 'Titan One',sans-serif;color:var(--b);width:1.4em;text-align:center}
+.pl:first-child .place{color:#e0a800}
+.pts{font-weight:900;text-align:right;white-space:nowrap}
+.miss{margin-bottom:14px}.miss .lbl{font-weight:800;margin:12px 0 6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0f24;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:9}
+#toast.show{display:flex}
+.lobby{text-align:center}
+.bigcode{font:clamp(48px,10vw,96px)/1 'Titan One',sans-serif;letter-spacing:.12em;color:light-dark(#2347d6,#ffd23f);margin:16px 0}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.pn{background:var(--soft);color:var(--ink)}
+.cnt{position:absolute;right:10px;top:10px;background:#151a2e;color:#fff;border-radius:99px;padding:2px 12px;font:17px 'Titan One',sans-serif}
+div.a{cursor:default}
+#jc{font:28px 'Titan One',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+@media(max-width:600px){.top .tag{display:none}.a{font-size:17px;min-height:70px}.chest{min-height:110px}.chest svg{width:54px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chest" viewBox="0 0 72 60"><rect x="6" y="24" width="60" height="32" rx="5" fill="#a8621c"/><rect x="6" y="24" width="60" height="7" fill="#7c4512"/><path d="M6 24v-6a14 14 0 0 1 14-14h32a14 14 0 0 1 14 14v6z" fill="#c98130"/><path d="M10 10h52" stroke="#e3a55a" stroke-width="3" stroke-linecap="round"/><rect x="30" y="20" width="12" height="16" rx="3" fill="#ffd23f"/><circle cx="36" cy="28" r="2.5" fill="#5a3108"/><rect x="6" y="52" width="60" height="4" fill="#5a3108" opacity=".5"/></symbol></svg>
+<header class="top"><button class="logo" data-a="home">Indent Quest</button><span class="tag">quiz games where whitespace counts</span></header>
+<main id="main"><p>Loading…</p></main>
+<div id="toast" role="status"><span id="tmsg"></span><button class="btn sm pri" data-a="undo">Undo</button></div>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),main=$('#main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const L=(...a)=>a.join('\n');
+const fmt=n=>Number(n).toLocaleString();
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='indentquest.v1';
+const A=(t,code=true)=>({t,code});
+const SAMPLE={"title": "CS 303E Exam 3 review: files, exceptions, sorting, modules, classes", "time": 30, "questions": [{"q": "What does this print?", "code": "total = 0\nfor text in [\"7\", \"x\", \"3\"]:\n    try:\n        total += int(text)\n    except ValueError:\n        print(\"skip\")\nprint(total)", "answers": [{"t": "skip\n10", "code": true}, {"t": "10", "code": true}, {"t": "skip\n7", "code": true}], "correct": 0, "time": null}, {"q": "Now the try surrounds the whole loop. What prints?", "code": "nums = [\"4\", \"five\", \"6\"]\ntotal = 0\ntry:\n    for n in nums:\n        total += int(n)\nexcept ValueError:\n    print(\"stopped\")\nprint(total)", "answers": [{"t": "stopped\n4", "code": true}, {"t": "stopped\n10", "code": true}, {"t": "4", "code": true}, {"t": "stopped\n0", "code": true}], "correct": 0, "time": null}, {"q": "What does this print?", "code": "def convert(x):\n    try:\n        n = int(x)\n    except ValueError:\n        print(\"E\")\n        return 0\n    else:\n        print(\"ok\")\n        return n\n    finally:\n        print(\"F\")\n\nprint(convert(\"hi\"))", "answers": [{"t": "E\nF\n0", "code": true}, {"t": "E\n0", "code": true}, {"t": "E\n0\nF", "code": true}, {"t": "ok\nF\n0", "code": true}], "correct": 0, "time": null}, {"q": "When does the else block of a try statement run?", "code": "", "answers": [{"t": "Only when the try block raises no exception", "code": false}, {"t": "Only when an exception is caught", "code": false}, {"t": "Every time, even if an exception happens", "code": false}, {"t": "Only when finally is missing", "code": false}], "correct": 0, "time": null}, {"q": "Which file mode adds text to the end of an existing file without erasing what's already there?", "code": "", "answers": [{"t": "\"a\"", "code": false}, {"t": "\"w\"", "code": false}, {"t": "\"r\"", "code": false}, {"t": "\"x\"", "code": false}], "correct": 0, "time": null}, {"q": "Which code leaves out.txt containing a and b on separate lines?", "code": "", "answers": [{"t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n        f.write(\"\\n\")", "code": true}, {"t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n    f.write(\"\\n\")", "code": true}, {"t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)", "code": true}], "correct": 0, "time": null}, {"q": "Opening a file that doesn't exist with mode \"r\" causes what?", "code": "", "answers": [{"t": "FileNotFoundError", "code": false}, {"t": "An empty file is created", "code": false}, {"t": "ValueError", "code": false}, {"t": "It returns an empty string", "code": false}], "correct": 0, "time": null}, {"q": "Which algorithm is this?", "code": "def mystery(a):\n    for i in range(1, len(a)):\n        key = a[i]\n        j = i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key", "answers": [{"t": "Insertion sort", "code": false}, {"t": "Selection sort", "code": false}, {"t": "Binary search", "code": false}, {"t": "Linear search", "code": false}], "correct": 0, "time": null}, {"q": "Selection sort (smallest to largest) on [5, 3, 8, 1]. What is the list after the first outer-loop pass?", "code": "", "answers": [{"t": "[1, 3, 8, 5]", "code": true}, {"t": "[3, 5, 8, 1]", "code": true}, {"t": "[1, 5, 3, 8]", "code": true}, {"t": "[1, 3, 5, 8]", "code": true}], "correct": 0, "time": null}, {"q": "Insertion sort (the mystery function) on [5, 2, 4, 1]. What is the list after the first two outer-loop passes (i = 1 and i = 2)?", "code": "", "answers": [{"t": "[2, 4, 5, 1]", "code": true}, {"t": "[1, 2, 4, 5]", "code": true}, {"t": "[2, 5, 4, 1]", "code": true}, {"t": "[1, 5, 4, 2]", "code": true}], "correct": 0, "time": null}, {"q": "Which version correctly returns True if target is anywhere in the list, and False otherwise?", "code": "", "answers": [{"t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n    return False", "code": true}, {"t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n        return False", "code": true}, {"t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n        else:\n            return False", "code": true}], "correct": 0, "time": null}, {"q": "Binary search for 23 in [2, 5, 8, 12, 16, 23, 38]. Which values get compared to 23, in order? (mid = (low + high) // 2)", "code": "", "answers": [{"t": "12, 23", "code": true}, {"t": "16, 23", "code": true}, {"t": "2, 5, 8, 12, 16, 23", "code": true}, {"t": "12, 16, 23", "code": true}], "correct": 0, "time": null}, {"q": "Why can't binary search be trusted on [3, 9, 1, 7]?", "code": "", "answers": [{"t": "The list isn't sorted", "code": false}, {"t": "The list has an even length", "code": false}, {"t": "The values are too small", "code": false}, {"t": "Binary search only works on strings", "code": false}], "correct": 0, "time": null}, {"q": "Both files are in the same folder. You run main.py. What prints?", "code": "# helper.py\nprint(\"loading helper\")\n\ndef greet():\n    return \"hi\"\n\nif __name__ == \"__main__\":\n    print(\"helper main\")\n\n# main.py\nimport helper\nprint(helper.greet())", "answers": [{"t": "loading helper\nhi", "code": true}, {"t": "loading helper\nhelper main\nhi", "code": true}, {"t": "hi", "code": true}, {"t": "hi\nloading helper", "code": true}], "correct": 0, "time": null}, {"q": "You run helper.py directly. What is __name__ inside it?", "code": "", "answers": [{"t": "\"__main__\"", "code": true}, {"t": "\"helper\"", "code": true}, {"t": "\"helper.py\"", "code": true}, {"t": "None", "code": true}], "correct": 0, "time": null}, {"q": "Which __init__ gives every Team its own name and its own empty list of players?", "code": "", "answers": [{"t": "def __init__(self, name):\n    self.name = name\n    self.players = []", "code": true}, {"t": "def __init__(self, name):\n    name = name\n    players = []", "code": true}, {"t": "def __init__(self, name):\n    self.name = \"name\"\n    self.players = []", "code": true}], "correct": 0, "time": null}, {"q": "What happens when this runs?", "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n\ndef bump(self):\n    self.n += 1\n\nc = Counter()\nc.bump()", "answers": [{"t": "AttributeError: c has no bump method", "code": false}, {"t": "c.n becomes 1", "code": false}, {"t": "IndentationError", "code": false}, {"t": "c.n stays 0, no error", "code": false}], "correct": 0, "time": null}, {"q": "What does this print?", "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return \"Dog: \" + self.name\n\nd = Dog(\"Rex\")\nprint(d)", "answers": [{"t": "Dog: Rex", "code": true}, {"t": "\u003c__main__.Dog object at 0x...>", "code": true}, {"t": "Rex", "code": true}, {"t": "Error", "code": false}], "correct": 0, "time": null}, {"q": "What does this print?", "code": "class Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amt):\n        self.balance += amt\n\nclass Capped(Account):\n    def deposit(self, amt):\n        if amt \u003c= 100:\n            super().deposit(amt)\n        else:\n            super().deposit(100)\n\nc = Capped()\nc.deposit(50)\nc.deposit(500)\nprint(c.balance)", "answers": [{"t": "150", "code": true}, {"t": "550", "code": true}, {"t": "100", "code": true}, {"t": "50", "code": true}], "correct": 0, "time": null}, {"q": "Cat's body is only pass. What does this print?", "code": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    pass\n\nprint(Cat().speak())", "answers": [{"t": "...", "code": true}, {"t": "Error: Cat has no speak method", "code": false}, {"t": "None", "code": true}, {"t": "pass", "code": true}], "correct": 0, "time": null}]};
+const sample=()=>norm(JSON.parse(JSON.stringify(SAMPLE)));
+function ansOf(a){if(typeof a==='string')return{t:a,code:/\n|^\s/.test(a)};if(a&&typeof a==='object')return{t:String(a.t??''),code:!!a.code};return{t:'',code:false}}
+function nq(q){q=q||{};const an=Array.isArray(q.answers)?q.answers:[];return{id:uid(),q:String(q.q??''),code:String(q.code??''),answers:[0,1,2,3].map(j=>ansOf(an[j])),correct:Math.min(3,Math.max(0,parseInt(q.correct)||0)),time:q.time==null||q.time===''?null:+q.time}}
+function norm(s,keep){return{id:keep&&s.id?s.id:uid(),title:String(s.title||'Untitled set'),time:+s.time||0,questions:(s.questions||[]).map(nq)}}
+const blankQ=()=>nq({});
+let sets;try{sets=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+sets=Array.isArray(sets)?sets.map(s=>norm(s,true)):[];
+{let seeded=[];try{seeded=JSON.parse(localStorage.getItem(KEY+'.seeded'))||[]}catch(e){}
+if(!seeded.includes('exam3')){if(!sets.some(s=>s.title===SAMPLE.title))sets.unshift(sample());seeded.push('exam3');try{localStorage.setItem(KEY+'.seeded',JSON.stringify(seeded));localStorage.setItem(KEY,JSON.stringify(sets))}catch(e){}}}
+let opts={ws:false,mode:'gold',timer:'set',shQ:true,shA:true,players:['Player 1']};
+try{Object.assign(opts,JSON.parse(localStorage.getItem(KEY+'.opts'))||{})}catch(e){}
+if(!Array.isArray(opts.players)||!opts.players.length)opts.players=['Player 1'];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sets))}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem(KEY+'.opts',JSON.stringify(opts))}catch(e){}};
+let view='home',cur=null,setupId=null,g=null,tick=null,undoQ=null,toastT=null;
+
+/* code rendering: tabs become 4 spaces; every 4-space level gets a guide line */
+const KW=new Set('def return if elif else for while in not and or is None True False import from as class break continue pass try except finally with lambda global nonlocal yield raise assert del public private protected static void int double boolean char long float new this null true false switch case do'.split(' '));
+const BI=new Set('print range len input str list dict set tuple sum min max abs sorted enumerate zip round type append split join upper lower strip System out println String'.split(' '));
+const txt=t=>opts.ws?esc(t).replace(/ /g,'<span class="dot">·</span>'):esc(t);
+const sp=(c,t)=>`<span class="${c}">${txt(t)}</span>`;
+function hl(s){const re=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;let out='',last=0,m;
+ while((m=re.exec(s))){out+=txt(s.slice(last,m.index));if(m[1])out+=sp('c',m[1]);else if(m[2])out+=sp('s',m[2]);else if(m[3])out+=sp('n',m[3]);else out+=KW.has(m[4])?sp('k',m[4]):BI.has(m[4])?sp('f',m[4]):txt(m[4]);last=re.lastIndex}
+ return out+txt(s.slice(last))}
+function codeHTML(src,nums){const lines=String(src).replace(/\t/g,'    ').replace(/\s+$/,'').split('\n');
+ return `<pre class="code${nums?' nums':''}">`+lines.map(l=>{const m=l.match(/^ */)[0].length;let lead='',i=0;const ch=opts.ws?'·':' ';
+  for(;i+4<=m;i+=4)lead+=`<span class="ig${opts.ws?' dot':''}">${ch.repeat(4)}</span>`;
+  if(i<m)lead+=`<span class="ig${opts.ws?' dot':''}">${ch.repeat(m-i)}</span>`;
+  return `<span class="ln">${lead}${hl(l.slice(m))}</span>`}).join('')+'</pre>'}
+
+function problem(q){if(!q.q.trim()&&!q.code.trim())return'Add a prompt or some code.';if(q.answers.filter(a=>a.t.trim()).length<2)return'Needs at least 2 answers.';if(!q.answers[q.correct].t.trim())return'The answer marked correct is blank.';return''}
+function go(v,id){clearInterval(tick);leaveLive();view=v;if(v==='home')home();else if(v==='edit')edit(id);else if(v==='setup')setup(id);else if(v==='io')io(id);window.scrollTo(0,0)}
+function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
+
+function home(){view='home';main.innerHTML=`<div class="row spread"><div><h1>Your question sets</h1><p style="margin:0;opacity:.85">Code keeps its exact spacing, with a guide line at every indent level.</p></div><div class="row"><button class="btn pri" data-a="join">Join live game</button><button class="btn" data-a="new">+ New set</button><button class="btn ghost" data-a="import">Import</button></div></div>
+ ${sets.length?`<div class="grid">${sets.map(s=>`<div class="panel setc"><h2>${esc(s.title)}</h2><p>${s.questions.length} question${s.questions.length===1?'':'s'}</p><div class="row"><button class="btn pri" data-a="play" data-id="${s.id}">Play</button><button class="btn sm" data-a="host" data-id="${s.id}">Host live</button><button class="btn sm" data-a="edit" data-id="${s.id}">Edit</button><button class="btn sm" data-a="dup" data-id="${s.id}">Copy</button><button class="btn sm" data-a="export" data-id="${s.id}">Export</button><button class="btn sm" data-a="del" data-id="${s.id}">Delete</button></div></div>`).join('')}</div>`
+ :`<div class="panel"><h2>No sets yet</h2><p class="muted">Make one, import one, or bring back the Exam 3 review set.</p><button class="btn pri" data-a="sample">Add starter set</button></div>`}`}
+
+const TIMES=[0,10,20,30,45,60,90];
+function qCard(q,i){return `<div class="panel qc" data-qi="${i}" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Question ${i+1}</h2><div class="row"><button class="btn sm" data-a="up" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="btn sm" data-a="down" ${i<cur.questions.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="btn sm" data-a="delq">Delete</button></div></div>
+ <p class="warn">${esc(problem(q))}</p>
+ <label><b>Prompt</b><textarea rows="1" data-f="q">${esc(q.q)}</textarea></label>
+ <label><b>Code</b> <span class="muted">(optional, shown with line numbers)</span><textarea class="codeta" rows="2" spellcheck="false" autocapitalize="off" data-f="code" placeholder="for i in range(3):&#10;    print(i)">${esc(q.code)}</textarea></label>
+ <b>Answers</b> <span class="muted">· choose the correct one, leave extras blank, tick Code for code answers</span>
+ ${[0,1,2,3].map(j=>{const a=q.answers[j];return `<div class="arow"><label class="ck" title="Mark correct"><input type="radio" name="c${q.id}" data-f="correct" value="${j}" ${q.correct===j?'checked':''} aria-label="Answer ${j+1} is correct"><span class="sw" style="background:var(--${'ybgr'[j]})"></span></label><textarea rows="1" spellcheck="false" autocapitalize="off" class="${a.code?'codeta':''}" data-f="a" data-j="${j}" placeholder="Answer ${j+1}">${esc(a.t)}</textarea><label class="ck"><input type="checkbox" data-f="ac" data-j="${j}" ${a.code?'checked':''}>Code</label></div>`}).join('')}
+ <label style="max-width:240px"><b>Timer for this question</b><select data-f="qt"><option value="">Use set default</option>${TIMES.map(t=>`<option value="${t}"${q.time===t?' selected':''}>${t?t+' seconds':'No timer'}</option>`).join('')}</select></label></div>`}
+function edit(id){cur=sets.find(s=>s.id===id);if(!cur)return go('home');view='edit';
+ main.innerHTML=`<div class="row spread"><h1 style="margin:0">Edit set</h1><div class="row"><button class="btn ghost" data-a="home">Done</button><button class="btn pri" data-a="play" data-id="${cur.id}">Play</button></div></div>
+ <div class="panel" style="margin-bottom:16px"><div class="row" style="align-items:end"><label style="flex:1 1 260px;margin:0"><b>Title</b><input type="text" data-f="title" value="${esc(cur.title)}"></label><label style="flex:0 1 200px;margin:0"><b>Default timer</b><select data-f="time">${TIMES.map(t=>`<option value="${t}"${+cur.time===t?' selected':''}>${t?t+' seconds':'No timer'}</option>`).join('')}</select></label></div>
+ <p class="muted" style="margin:12px 0 0">In code boxes, <b>Tab</b> indents 4 spaces, <b>Shift+Tab</b> dedents, <b>Enter</b> keeps the current indent and adds a level after a colon or <b>{</b>. Edits save automatically.</p></div>
+ <div id="qs">${cur.questions.length?cur.questions.map(qCard).join(''):'<div class="panel"><p class="muted" style="margin:0">No questions yet.</p></div>'}</div>
+ <button class="btn pri" data-a="addq" style="margin-top:4px">+ Add question</button>`;
+ main.querySelectorAll('textarea').forEach(fit)}
+
+function setup(id){const s=sets.find(x=>x.id===id);if(!s)return go('home');setupId=id;view='setup';const ok=s.questions.filter(q=>!problem(q)).length,skip=s.questions.length-ok;
+ main.innerHTML=`<h1>${esc(s.title)}</h1><p style="opacity:.85;margin-top:0">${ok} playable question${ok===1?'':'s'}${skip?` · ${skip} incomplete ${skip===1?'one':'ones'} will be skipped`:''}</p>
+ <div class="panel"><div class="two"><div><h2>Players</h2><p class="muted" style="margin-top:0">Project it or pass the device around. Turns rotate every question.</p>
+ ${opts.players.map((p,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input type="text" data-p="${i}" value="${esc(p)}" aria-label="Player ${i+1} name" style="margin:0"><button class="btn sm" data-a="rmp" data-i="${i}" ${opts.players.length<2?'disabled':''} aria-label="Remove player">✕</button></div>`).join('')}
+ <button class="btn sm" data-a="addp" ${opts.players.length>=8?'disabled':''}>+ Add player</button></div>
+ <div><h2>Game</h2><div class="seg"><button class="${opts.mode==='gold'?'on':''}" data-a="mode" data-v="gold">Gold Quest</button><button class="${opts.mode==='classic'?'on':''}" data-a="mode" data-v="classic">Classic</button></div>
+ <p class="muted">${opts.mode==='gold'?'A right answer opens a chest: gold, a double, a steal, or a nasty surprise.':'Points for right answers, with bonuses for speed and streaks.'}</p>
+ <label><b>Timer</b><select data-o="timer">${[['set','Use the set’s timers'],['0','Off'],['10','10 seconds'],['20','20 seconds'],['30','30 seconds'],['60','60 seconds']].map(([v,t])=>`<option value="${v}"${String(opts.timer)===v?' selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="ck"><input type="checkbox" data-o="shQ" ${opts.shQ?'checked':''}>Shuffle questions</label><label class="ck"><input type="checkbox" data-o="shA" ${opts.shA?'checked':''}>Shuffle answers</label><label class="ck"><input type="checkbox" data-o="ws" ${opts.ws?'checked':''}>Show spaces as dots</label></div></div>
+ <div class="row"><button class="btn pri big" data-a="host" data-id="${s.id}" ${ok?'':'disabled'}>Host live game</button><button class="btn big" data-a="start" data-id="${s.id}" ${ok?'':'disabled'}>Pass-and-play</button></div>
+ <p class="muted" style="margin:10px 0 0">Live: players join on their own devices with a code (the player list above is only for pass-and-play). Mode, timer and shuffle settings apply to both.</p></div>`}
+
+function io(id){const s=sets.find(x=>x.id===id);view='io';
+ main.innerHTML=s?`<div class="row spread"><h1 style="margin:0">Export “${esc(s.title)}”</h1><button class="btn ghost" data-a="home">Back</button></div><div class="panel"><p class="muted" style="margin-top:0">Copy this and keep it, or send it to someone. They paste it into Import.</p><textarea id="exp" class="codeta" readonly rows="14"></textarea><div class="row" style="margin-top:12px"><button class="btn pri" data-a="copy">Copy</button></div></div>`
+ :`<div class="row spread"><h1 style="margin:0">Import a set</h1><button class="btn ghost" data-a="home">Back</button></div><div class="panel"><p class="muted" style="margin-top:0">Paste exported JSON, or choose a .json file. Answers can be strings or {"t": "...", "code": true}.</p><input type="file" id="file" accept=".json,application/json,text/plain"><textarea id="imp" class="codeta" rows="12" spellcheck="false" style="margin-top:12px" placeholder='{"title":"My set","time":30,"questions":[{"q":"What prints?","code":"for i in range(2):\n    print(i)","answers":["0\n1","1\n2"],"correct":0}]}'></textarea><p id="imsg" class="warn"></p><div class="row" style="margin-top:12px"><button class="btn pri" data-a="doimport">Import</button></div></div>`;
+ if(s){const t=$('#exp');t.value=JSON.stringify({title:s.title,time:s.time,questions:s.questions.map(({id,...q})=>q)},null,2);t.style.overflow='auto'}else $('#imp').style.overflow='auto'}
+function doImport(text){let d;try{d=JSON.parse(text)}catch(e){$('#imsg').textContent='That isn’t valid JSON. Check for a missing comma or quote.';return}
+ const arr=(Array.isArray(d)?d:[d]).filter(s=>s&&Array.isArray(s.questions));if(!arr.length){$('#imsg').textContent='No sets found. Each set needs a "questions" list.';return}
+ arr.forEach(s=>sets.push(norm(s)));save();go('home');toast(`Imported ${arr.length} set${arr.length===1?'':'s'}`,false)}
+
+/* game */
+const cp=()=>g.players[g.i%g.players.length];
+const qTime=q=>opts.timer==='set'?(q.time!=null?q.time:+g.set.time||0):+opts.timer;
+function start(id){const s=sets.find(x=>x.id===id);let qs=s.questions.filter(q=>!problem(q)).map(q=>{const idx=[0,1,2,3].filter(j=>q.answers[j].t.trim());return{...q,order:opts.shA?shuf(idx):idx}});
+ if(opts.shQ)qs=shuf(qs);g={set:s,qs,i:0,phase:'q',players:opts.players.map((n,i)=>({name:n.trim()||'Player '+(i+1),score:0,right:0,asked:0,streak:0})),missed:[]};view='play';showQ()}
+function showQ(){clearInterval(tick);g.phase='q';g.choice=null;g.msg='';const q=g.qs[g.i];g.T=qTime(q);g.t0=performance.now();drawQ();
+ if(g.T)tick=setInterval(()=>{if(g.phase!=='q')return clearInterval(tick);const left=1-(performance.now()-g.t0)/(g.T*1000),b=$('#bar');if(b)b.style.width=Math.max(0,left*100)+'%';if(left<=0)answer(-1)},100)}
+function hud(){const p=cp(),gold=opts.mode==='gold';return `<div class="hud"><span class="turn">${g.players.length>1?esc(p.name)+'’s turn':esc(p.name)}</span><span class="chip">Q ${g.i+1} of ${g.qs.length}</span><span style="flex:1"></span><button class="btn sm ghost" data-a="ws" aria-pressed="${opts.ws}">${opts.ws?'Hide':'Show'} spaces</button><button class="btn sm ghost" data-a="fs">Full screen</button><button class="btn sm ghost" data-a="quit">End game</button></div>
+ <div class="scores">${g.players.map((x,i)=>`<span class="chip${x===p?' on':''}">${esc(x.name)} · ${fmt(x.score)}${gold?' gold':''}</span>`).join('')}</div>`}
+function drawQ(){const q=g.qs[g.i],done=g.phase!=='q';
+ const left=g.T?Math.max(0,1-(performance.now()-g.t0)/(g.T*1000)):0;
+ main.innerHTML=hud()+(g.T?`<div class="bar"><i id="bar" style="width:${(done?g.left:left)*100}%"></i></div>`:'<div style="height:16px"></div>')
+ +`<div class="panel">${q.q.trim()?`<p class="q">${esc(q.q)}</p>`:''}${q.code.trim()?codeHTML(q.code,true):''}</div>
+ <div class="ans">${q.order.map((j,k)=>{const a=q.answers[j];let c='';if(done)c=j===q.correct?' right':k===g.choice?' picked':' dim';return `<button class="a c${k}${c}" data-a="ans" data-k="${k}" ${done?'disabled':''}><span class="key">${k+1}</span>${a.code?codeHTML(a.t,false):`<span>${esc(a.t)}</span>`}</button>`}).join('')}</div>
+ ${done?`<div class="fb panel">${fbHTML()}</div>`:''}`;
+ const n=$('#next');if(n)n.focus({preventScroll:true})}
+function fbHTML(){const q=g.qs[g.i],right=g.choice>=0&&q.order[g.choice]===q.correct,last=g.i>=g.qs.length-1;
+ const nextBtn=`<button class="btn pri big" id="next" data-a="next">${last?'See results':'Next question'}</button>`;
+ if(!right)return `<h2>${g.choice<0?'Time’s up!':'Not quite'}</h2><p class="muted" style="margin:0">The correct answer is outlined in white.</p>${nextBtn}`;
+ if(opts.mode==='classic')return `<h2>Correct!</h2><p style="margin:0;font-weight:800">${g.msg}</p>${nextBtn}`;
+ return `<h2>Correct! Pick a chest</h2><div class="chests">${g.chests.map((c,k)=>`<button class="chest${g.picked===k?' got':''}" data-a="chest" data-k="${k}" ${g.picked!=null?'disabled':''}><svg><use href="#chest"/></svg><span>${g.picked!=null?esc(c.t):'Chest '+(k+1)}</span></button>`).join('')}</div>${g.picked!=null?`<p style="font-weight:800;margin:14px 0 0">${esc(g.msg)}</p>`+nextBtn:''}`}
+function answer(k){if(!g||g.phase!=='q')return;clearInterval(tick);const q=g.qs[g.i],p=cp();
+ g.left=g.T?Math.max(0,1-(performance.now()-g.t0)/(g.T*1000)):0;g.choice=k;p.asked++;
+ const right=k>=0&&q.order[k]===q.correct;
+ if(right){p.right++;p.streak++;
+  if(opts.mode==='classic'){const base=g.T?500+Math.round(500*g.left):1000,bonus=100*Math.min(p.streak-1,5);p.score+=base+bonus;g.msg=`+${fmt(base+bonus)} points${bonus?` (streak ×${p.streak})`:''}`;g.phase='fb'}
+  else{g.phase='chest';g.picked=null;g.chests=[0,1,2].map(()=>loot(g.players.length))}}
+ else{p.streak=0;g.phase='fb';g.missed.push({q,who:p.name,gave:k>=0?q.answers[q.order[k]]:null})}
+ drawQ()}
+const LOOT=[['+10 gold',x=>x+10,3],['+20 gold',x=>x+20,3],['+30 gold',x=>x+30,2],['+50 gold',x=>x+50,2],['+75 gold',x=>x+75,1],['Double gold!',x=>x*2,1],['Lose 25%',x=>Math.floor(x*.75),1],['Nothing…',x=>x,1],['Steal 20% from the leader',null,1]];
+function loot(n){const pool=LOOT.filter(l=>l[1]||n>1);const tot=pool.reduce((s,l)=>s+l[2],0);let r=Math.random()*tot;for(const l of pool){if((r-=l[2])<0)return{t:l[0],f:l[1]}}return{t:pool[0][0],f:pool[0][1]}}
+function pick(k){if(g.phase!=='chest'||g.picked!=null)return;g.picked=k;const c=g.chests[k],p=cp(),before=p.score;
+ if(c.f){p.score=c.f(p.score);const d=p.score-before;g.msg=d>0?`${p.name} gains ${fmt(d)} gold.`:d<0?`${p.name} loses ${fmt(-d)} gold.`:`${p.name} gets nothing this time.`}
+ else{const rich=g.players.filter(x=>x!==p).sort((a,b)=>b.score-a.score)[0],amt=Math.floor(rich.score*.2);rich.score-=amt;p.score+=amt;g.msg=amt?`${p.name} steals ${fmt(amt)} gold from ${rich.name}!`:`${rich.name} had nothing to steal.`}
+ g.phase='fb';drawQ()}
+function next(){if(!g||g.phase==='q'||(g.phase==='chest'&&g.picked==null))return;g.i++;if(g.i>=g.qs.length)end();else{showQ();window.scrollTo(0,0)}}
+function end(){clearInterval(tick);view='end';const unit=opts.mode==='gold'?'gold':'pts',rank=[...g.players].sort((a,b)=>b.score-a.score);
+ const show=a=>a.code?codeHTML(a.t,false):`<p style="margin:0;font-weight:800">${esc(a.t)}</p>`;
+ main.innerHTML=`<h1>${g.players.length>1?esc(rank[0].name)+' wins!':'Final score'}</h1><div class="podium">${rank.map((p,i)=>`<div class="panel pl"><span class="place">${i+1}</span><div><b style="font-size:19px">${esc(p.name)}</b><div class="muted">${p.right} of ${p.asked} right</div></div><span class="pts">${fmt(p.score)} ${unit}</span></div>`).join('')}</div>
+ <div class="row"><button class="btn pri" data-a="start" data-id="${g.set.id}">Play again</button><button class="btn" data-a="play" data-id="${g.set.id}">Change settings</button><button class="btn ghost" data-a="home">All sets</button></div>
+ <h2 style="margin-top:32px">Missed questions</h2>${g.missed.length?g.missed.map(m=>`<div class="panel miss"><p class="muted" style="margin:0 0 6px">${esc(m.who)} ${m.gave?'answered':'ran out of time'}</p>${m.q.q.trim()?`<p class="q" style="font-size:19px">${esc(m.q.q)}</p>`:''}${m.q.code.trim()?codeHTML(m.q.code,true):''}${m.gave?`<p class="lbl" style="color:#d9374a">Their answer</p>${show(m.gave)}`:''}<p class="lbl" style="color:#1f9d55">Correct answer</p>${show(m.q.answers[m.q.correct])}</div>`).join(''):'<p style="font-weight:800">None. Clean sweep.</p>'}`;window.scrollTo(0,0)}
+
+function toast(msg,undo){$('#tmsg').textContent=msg;$('#toast [data-a=undo]').style.display=undo?'':'none';$('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),5000)}
+
+/* live multiplayer: host's page is the referee; players send answers through their presence */
+let LV=null;
+/* PeerJS transport: the host's browser is the hub, players connect straight to it. Same calls the game uses: join, emit, on, presence, onPeers, leave. */
+const PFX='indentquest-';
+function peerRoom(){if(!window.Peer)return null;const opts=window.IQ_PEER_OPTS||{};
+ return{join:(name,asHost)=>new Promise((res,rej)=>{let peer;try{peer=asHost?new Peer(PFX+name,opts):new Peer(opts)}catch(e){return rej({code:'unavailable'})}
+  let mine={},done=false,closed=false;const eh={},ph=[],errh=[],others=new Map();
+  const list=()=>[{peer:peer.id||'me',isMe:true,sameTab:true,kind:'viewer',by:null,guest:false,presence:mine},...[...others].map(([id,o])=>({peer:id,isMe:false,sameTab:false,kind:'viewer',by:null,guest:false,presence:o.pr}))];
+  const fire=j=>{const ps=list();setTimeout(()=>{if(!closed)ph.forEach(f=>f({peers:ps,joined:j||[],left:[],updated:[]}))},0)};
+  const fail=c=>{if(!done){done=true;rej({code:c})}else if(!closed)errh.forEach(f=>f({code:c,message:c}))};
+  const deliver=(topic,data,from,me)=>(eh[topic]||[]).forEach(f=>f({topic,data,peer:from,isMe:me,sameTab:me,kind:'viewer',by:null,guest:false}));
+  const wire=c=>{c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='p'&&m.pr&&typeof m.pr==='object'){const n=!others.has(c.peer);others.set(c.peer,{c,pr:m.pr});fire(n?[{peer:c.peer}]:[])}else if(m.t==='e'&&!asHost&&typeof m.topic==='string')deliver(m.topic,m.data,c.peer,false)});
+   c.on('close',()=>{others.delete(c.peer);fire();if(!asHost)fail('host_left')});c.on('error',()=>{})};
+  const api={name,emit:async(topic,data)=>{if(!asHost)return;for(const o of others.values()){try{o.c.open&&o.c.send({t:'e',topic,data})}catch(e){}}deliver(topic,data,peer.id,true)},
+   on:(t,f)=>{(eh[t]=eh[t]||[]).push(f);return()=>{eh[t]=eh[t].filter(x=>x!==f)}},
+   presence:async p=>{for(const k in p)p[k]===null?delete mine[k]:mine[k]=p[k];for(const o of others.values()){try{o.c.open&&o.c.send({t:'p',pr:mine})}catch(e){}}fire()},
+   onPeers:(f,onErr)=>{ph.push(f);if(onErr)errh.push(onErr);fire(list());return()=>{}},peers:list,connected:()=>!peer.disconnected,
+   leave:async()=>{closed=true;try{peer.destroy()}catch(e){}}};
+  peer.on('error',e=>fail(e&&e.type==='peer-unavailable'?'no_game':e&&e.type==='unavailable-id'?'code_taken':e&&e.type||'network'));
+  peer.on('open',()=>{if(asHost){peer.on('connection',c=>{c.on('open',()=>{others.set(c.peer,{c,pr:{}});try{c.send({t:'p',pr:mine})}catch(e){}fire([{peer:c.peer}])});wire(c)});done=true;res(api)}
+   else{const c=peer.connect(PFX+name,{reliable:true});wire(c);c.on('open',()=>{others.set(c.peer,{c,pr:{role:'host'}});done=true;res(api);fire([{peer:c.peer}])});setTimeout(()=>{if(!done){fail('no_game');try{peer.destroy()}catch(e){}}},12000)}});
+  peer.on('disconnected',()=>{if(!closed)try{peer.reconnect()}catch(e){}})})}}
+const use=n=>Promise.resolve(n==='room'?peerRoom():null);
+const why=c=>c==='no_game'?'No game with that code is open. Check the code, and make sure the host’s page is still open.':c==='code_taken'?'That code is in use. Try hosting again.':c==='host_left'?'The host closed the game.':'Couldn’t connect ('+c+'). Check your internet connection and try again.';
+const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
+const panelMsg=(h,btn)=>`<div class="panel lobby" style="max-width:640px;margin:0 auto"><p style="font-weight:800;margin:0 0 14px">${h}</p>${btn===false?'':'<button class="btn pri" data-a="home">Back to sets</button>'}</div>`;
+const noRoom=()=>{main.innerHTML=panelMsg('Live games couldn’t load (the connection library didn’t download). Check your internet connection and reload. Pass-and-play still works on one screen.')};
+function leaveLive(){if(!LV)return;const P=LV;LV=null;clearInterval(P.tick);clearTimeout(P.st);(P.un||[]).forEach(f=>{try{f()}catch(e){}});try{P.room&&P.room.leave().catch(()=>{})}catch(e){}}
+const live=()=>view==='live'&&LV;
+async function hostLive(id){const s=sets.find(x=>x.id===id);if(!s)return;leaveLive();view='live';window.scrollTo(0,0);main.innerHTML=panelMsg('Opening a room…',false);
+ const R=await use('room');if(view!=='live')return;if(!R)return noRoom();
+ const U=await use('user');if(U){let ok=null;try{ok=await U.canEdit()}catch(e){}if(ok===false){main.innerHTML=panelMsg('Only people who can edit this page can host. You can still join a game with a code.');return}}
+ const code=Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+ let room;try{room=await R.join(code,true)}catch(e){main.innerHTML=panelMsg(esc(why(e&&e.code||'error')));return}
+ if(view!=='live'){room.leave().catch(()=>{});return}
+ let qs=s.questions.filter(q=>!problem(q)).map(q=>{const idx=[0,1,2,3].filter(j=>q.answers[j].t.trim());return{...q,order:opts.shA?shuf(idx):idx}});if(opts.shQ)qs=shuf(qs);
+ LV={role:'host',code,room,set:s,qs,qi:-1,ph:'lobby',P:new Map(),online:new Set(),mode:opts.mode,un:[],err:'',T:0,end:0};
+ room.presence({role:'host'}).catch(()=>{});
+ LV.un.push(room.onPeers(ch=>{if(!LV||LV.room!==room)return;hostPeers(ch.peers);if(ch.joined.length)hsend(true);else soon();drawHost()},e=>{if(LV){LV.err='Connection lost ('+e.code+'). Start a new game.';drawHost()}}));
+ drawHost()}
+function hostPeers(peers){const H=LV;H.online=new Set();const q=H.qs[H.qi];
+ for(const p of peers){const pr=p.presence||{};if(pr.role!=='player'||p.kind!=='viewer')continue;H.online.add(p.peer);
+  const name=String(pr.name||'').replace(/\s+/g,' ').trim().slice(0,20)||'Player';let e=H.P.get(p.peer);
+  if(!e){e={name,score:0,streak:0,right:0,ans:null,res:null,chest:0,loot:null,msg:''};H.P.set(p.peer,e)}e.name=name;
+  const a=pr.ans,c=pr.chest;
+  if(H.ph==='q'&&!e.ans&&a&&a.qi===H.qi&&Number.isInteger(a.k)&&a.k>=0&&a.k<q.order.length)e.ans={k:a.k,at:performance.now()};
+  if(H.ph==='reveal'&&e.chest===1&&c&&c.qi===H.qi&&[0,1,2].includes(c.k))openChest(p.peer,e,c.k)}
+ if(H.ph==='q'){const on=[...H.online];if(on.length&&on.every(pe=>H.P.get(pe).ans))reveal()}}
+function openChest(peer,e,k){const c=e.loot[k],before=e.score;e.chest=2;
+ if(c.f){e.score=c.f(e.score);const d=e.score-before;e.msg=c.t+(d&&!/gold$/.test(c.t)?` (${d>0?'+':''}${fmt(d)})`:'')}
+ else{const rich=[...LV.P].filter(([p])=>p!==peer).sort((a,b)=>b[1].score-a[1].score)[0];const amt=rich?Math.floor(rich[1].score*.2):0;if(rich)rich[1].score-=amt;e.score+=amt;e.msg=amt?`Stole ${fmt(amt)} gold from ${rich[1].name}!`:'Steal… but nobody had gold'}}
+const herr=e=>{if(LV&&LV.role==='host'){LV.err=e&&e.code==='not_permitted'?'Only people who can edit this page can host.':'Couldn’t reach players ('+(e&&e.code||'error')+').';drawHost()}};
+const soon=()=>{if(!LV)return;clearTimeout(LV.st);LV.st=setTimeout(()=>hsend(false),250)};
+function hsend(withQ){const H=LV;if(!H||H.role!=='host')return;const q=H.qs[H.qi],game=H.ph==='q'||H.ph==='reveal';
+ if(withQ&&game){const d={qi:H.qi,q:q.q,code:q.code,a:q.order.map(j=>({t:q.answers[j].t,c:q.answers[j].code}))};
+  if(bytes(d)>60000)H.err=`Question ${H.qi+1} is too long to send to players. Shorten its code or answers.`;else H.room.emit('q',d).catch(herr)}
+ const st={ph:H.ph,qi:H.qi,n:H.qs.length,mode:H.mode,left:H.ph==='q'&&H.T?Math.max(0,Math.ceil((H.end-performance.now())/1000)):null,ck:H.ph==='reveal'?q.order.indexOf(q.correct):null,
+  b:[...H.P].sort((a,b)=>b[1].score-a[1].score).slice(0,200).map(([p,e])=>[p,e.name,e.score,e.ans?1:0,e.res,e.chest,e.chest===2||H.mode==='classic'?e.msg:''])};
+ H.room.emit('st',st).catch(herr)}
+function autoChests(){if(LV.ph!=='reveal')return;for(const [peer,e] of LV.P)if(e.chest===1)openChest(peer,e,Math.floor(Math.random()*3))}
+function startQ(){const H=LV;autoChests();H.qi++;if(H.qi>=H.qs.length)return endLive();H.ph='q';if(/^Question/.test(H.err))H.err='';
+ for(const e of H.P.values())Object.assign(e,{ans:null,res:null,chest:0,loot:null,msg:''});
+ const q=H.qs[H.qi];H.T=opts.timer==='set'?(q.time!=null?q.time:+H.set.time||0):+opts.timer;H.end=performance.now()+H.T*1000;
+ clearInterval(H.tick);H.tick=setInterval(()=>{if(!LV||LV.ph!=='q')return;if(LV.T&&performance.now()>=LV.end)return reveal();hsend(false);upHost()},1000);
+ hsend(true);drawHost();window.scrollTo(0,0)}
+function reveal(){const H=LV;if(!H||H.ph!=='q')return;clearInterval(H.tick);H.ph='reveal';const q=H.qs[H.qi],ck=q.order.indexOf(q.correct);
+ for(const [peer,e] of H.P){if(!e.ans&&!H.online.has(peer))continue;const right=!!e.ans&&e.ans.k===ck;e.res=right?1:0;
+  if(!right){e.streak=0;continue}e.right++;e.streak++;
+  if(H.mode==='classic'){const frac=H.T?Math.max(0,(H.end-e.ans.at)/(H.T*1000)):1,pts=Math.round(500+500*frac)+100*Math.min(e.streak-1,5);e.score+=pts;e.msg=`+${fmt(pts)} points`}
+  else{e.chest=1;e.loot=[0,1,2].map(()=>loot(H.P.size))}}
+ hsend(true);drawHost()}
+function endLive(){const H=LV;autoChests();clearInterval(H.tick);H.ph='end';hsend(false);drawHost();window.scrollTo(0,0)}
+const unitOf=m=>m==='gold'?'gold':'pts';
+const boardHTML=(rows,mode)=>rows.length?`<div class="podium">${rows.map(([n,score,msg],i)=>`<div class="panel pl" style="text-align:left"><span class="place">${i+1}</span><div><b style="font-size:19px">${esc(n)}</b>${msg?`<div class="muted">${esc(msg)}</div>`:''}</div><span class="pts">${fmt(score)} ${unitOf(mode)}</span></div>`).join('')}</div>`:'<p class="muted">No players yet.</p>';
+const answersHTML=(items,cls,btn)=>`<div class="ans">${items.map((a,k)=>{const tag=btn?'button':'div';return `<${tag} class="a c${k}${cls(k)}"${btn?` data-a="lans" data-k="${k}"`:''}><span class="key">${k+1}</span>${a.c?codeHTML(a.t,false):`<span>${esc(a.t)}</span>`}</${tag}>`}).join('')}</div>`;
+const qPanel=(text,code)=>`<div class="panel">${String(text).trim()?`<p class="q">${esc(text)}</p>`:''}${String(code).trim()?codeHTML(code,true):''}</div>`;
+function upHost(){const H=LV;if(!live()||H.role!=='host'||H.ph!=='q')return;const b=$('#hbar'),t=$('#htime');const left=Math.max(0,H.end-performance.now());if(b)b.style.width=(left/(H.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)}
+function drawHost(){const H=LV;if(!live()||H.role!=='host')return;const q=H.qs[H.qi],on=[...H.online],rows=[...H.P.values()].sort((a,b)=>b.score-a.score);
+ let h=`<div class="hud"><span class="turn">Code: ${H.code.toUpperCase()}</span><span class="chip">${on.length} player${on.length===1?'':'s'}</span>${H.ph==='q'||H.ph==='reveal'?`<span class="chip">Q ${H.qi+1} of ${H.qs.length}</span>`:''}<span style="flex:1"></span><button class="btn sm ghost" data-a="ws">${opts.ws?'Hide':'Show'} spaces</button><button class="btn sm ghost" data-a="fs">Full screen</button>${H.ph!=='end'?'<button class="btn sm ghost" data-a="lend">End game</button>':''}</div>${H.err?`<p class="warn">${esc(H.err)}</p>`:''}`;
+ if(H.ph==='lobby')h+=`<div class="panel lobby" style="margin-top:14px"><p style="margin:0;font-weight:800">Players: open this page, tap <b>Join live game</b>, and enter</p><div class="bigcode">${H.code.toUpperCase()}</div><div class="names">${on.length?on.map(p=>`<span class="chip pn">${esc(H.P.get(p).name)}</span>`).join(''):'<span class="muted">Waiting for players…</span>'}</div><button class="btn pri big" data-a="lstart">Start game</button></div>`;
+ else if(H.ph==='end')h+=`<h1 style="margin-top:14px">${rows.length?esc(rows[0].name)+' wins!':'Game over'}</h1>${boardHTML(rows.map(e=>[e.name,e.score,`${e.right} of ${H.qi>=H.qs.length?H.qs.length:H.qi+1} right`]),H.mode)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="host" data-id="${H.set.id}">Host again</button><button class="btn ghost" data-a="home">All sets</button></div>`;
+ else{const rev=H.ph==='reveal',ck=q.order.indexOf(q.correct),items=q.order.map(j=>({t:q.answers[j].t,c:q.answers[j].code}));
+  const cnt=items.map((_,k)=>rows.filter(e=>e.ans&&e.ans.k===k).length),done=rows.filter(e=>e.ans).length;
+  h+=(H.T&&!rev?`<div class="bar"><i id="hbar" style="width:${Math.max(0,(H.end-performance.now())/(H.T*1000)*100)}%"></i></div>`:'<div style="height:16px"></div>')+qPanel(q.q,q.code)
+  +answersHTML(items,k=>rev?(k===ck?' right':' dim'):'',false)
+  +`<div class="fb panel">${rev?`<h2>Answer ${ck+1}</h2><p class="muted" style="margin:0 0 14px">${cnt.map((c,k)=>`${k+1}: ${c}`).join(' · ')}</p>${boardHTML(rows.slice(0,8).map(e=>[e.name,e.score,e.msg||(e.chest===1?'Choosing a chest…':'')]),H.mode)}<button class="btn pri big" data-a="lnext">${H.qi>=H.qs.length-1?'Final results':'Next question'}</button>`
+   :`<p style="font-weight:800;margin:0">${done} of ${on.length} answered${H.T?` · <span id="htime">${Math.ceil(Math.max(0,H.end-performance.now())/1000)}</span>s left`:''}</p><button class="btn pri big" data-a="lreveal">Reveal answer</button>`}</div>`}
+ main.innerHTML=h}
+function joinScreen(err){leaveLive();view='live';main.innerHTML=`<h1>Join a live game</h1><div class="panel" style="max-width:520px"><form id="jf"><label><b>Game code</b><input type="text" id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label><b>Your name</b><input type="text" id="jn" maxlength="20" value="${esc(opts.nick||'')}"></label><p class="warn">${esc(err||'')}</p><button class="btn pri big" type="submit" style="margin-top:8px">Join</button></form></div>`;$('#jc').focus()}
+async function joinLive(code,name){main.innerHTML=panelMsg('Joining…',false);const R=await use('room');if(view!=='live')return;if(!R)return noRoom();
+ let room;try{room=await R.join(code,false)}catch(e){return joinScreen(why(e&&e.code||'error'))}
+ if(view!=='live'){room.leave().catch(()=>{});return}
+ const P=LV={role:'player',code,room,name,st:null,q:null,me:null,ans:{},chest:{},un:[],key:'',hostHere:false};
+ room.presence({role:'player',name}).catch(()=>{});
+ P.un.push(room.onPeers(ch=>{if(LV!==P)return;const m=ch.peers.find(p=>p.sameTab);if(m)P.me=m.peer;P.hostHere=ch.peers.some(p=>p.presence&&p.presence.role==='host');drawPlayer()},e=>{if(LV===P&&!(P.st&&P.st.ph==='end')){main.innerHTML=panelMsg(esc(why(e&&e.code||'network')))}}));
+ P.un.push(room.on('q',m=>{const d=m.data;if(LV!==P||!d||!Array.isArray(d.a)||!Number.isInteger(d.qi))return;P.q={qi:d.qi,q:String(d.q??''),code:String(d.code??''),a:d.a.slice(0,4).map(a=>({t:String(a&&a.t||''),c:!!(a&&a.c)}))};drawPlayer()}));
+ P.un.push(room.on('st',m=>{const d=m.data;if(LV!==P||!d||typeof d!=='object'||!Array.isArray(d.b))return;P.st=d;drawPlayer()}));
+ drawPlayer()}
+function playerAnswer(k){const P=LV;if(!P||P.role!=='player')return;const s=P.st;if(!s||s.ph!=='q'||!P.q||P.q.qi!==s.qi||P.ans[s.qi]!=null||k>=P.q.a.length)return;P.ans[s.qi]=k;P.room.presence({ans:{qi:s.qi,k}}).catch(()=>{});drawPlayer()}
+function playerChest(k){const P=LV;if(!P||P.role!=='player')return;const s=P.st;if(!s||s.ph!=='reveal'||P.chest[s.qi]!=null||k>2)return;P.chest[s.qi]=k;P.room.presence({chest:{qi:s.qi,k}}).catch(()=>{});drawPlayer(true)}
+function drawPlayer(force){const P=LV;if(!live()||P.role!=='player')return;const s=P.st,q=P.q;
+ const row=s&&P.me?s.b.find(r=>r[0]===P.me):null,rank=row?s.b.indexOf(row)+1:0,unit=unitOf(s&&s.mode);
+ const qok=!!(s&&q&&q.qi===s.qi),mine=s?P.ans[s.qi]:null;
+ const scoreTxt=row?`${fmt(row[2])} ${unit} · #${rank}`:'0';
+ const key=JSON.stringify([s&&s.ph,s&&s.qi,mine,qok,row&&row.slice(4),P.chest[s&&s.qi],opts.ws,P.hostHere]);
+ if(!force&&key===P.key){const t=$('#ptime'),sc=$('#pscore');if(t)t.textContent=s&&s.left!=null?s.left+'s':'';if(sc)sc.textContent=scoreTxt;return}
+ P.key=key;
+ let h=`<div class="hud"><span class="turn">${esc(P.name)}</span><span class="chip" id="pscore">${esc(scoreTxt)}</span>${s&&(s.ph==='q'||s.ph==='reveal')?`<span class="chip">Q ${s.qi+1} of ${+s.n||0}</span>`:''}${s&&s.ph==='q'&&s.left!=null?`<span class="chip on" id="ptime">${+s.left}s</span>`:''}<span style="flex:1"></span><button class="btn sm ghost" data-a="ws">${opts.ws?'Hide':'Show'} spaces</button><button class="btn sm ghost" data-a="home">Leave</button></div><div style="height:12px"></div>`;
+ if(!s||s.ph==='lobby')h+=`<div class="panel lobby"><h2>You’re in!</h2><p class="muted" style="margin:0">${P.hostHere||s?'Waiting for the host to start.':'Waiting for the host… if nothing happens, double-check the code.'}</p><div class="bigcode">${esc(P.code.toUpperCase())}</div></div>`;
+ else if(s.ph==='end')h+=`<div class="panel lobby"><h2>Game over</h2><div class="bigcode">#${rank||'–'}</div><p style="font-weight:800;margin:0">${row?esc(fmt(row[2])+' '+unit):''}</p></div><h2 style="margin-top:22px">Top players</h2>${boardHTML(s.b.slice(0,5).map(r=>[String(r[1]),+r[2]||0,'']),s.mode)}`;
+ else if(!qok)h+=panelMsg('Loading the question…',false);
+ else if(s.ph==='q'){h+=qPanel(q.q,q.code);h+=mine!=null?`<div class="panel lobby" style="margin-top:18px"><h2>Answer ${mine+1} locked in</h2><p class="muted" style="margin:0">Waiting for everyone else…</p></div>`:answersHTML(q.a,()=>'',true)}
+ else{const res=row?row[4]:null,ck=+s.ck,ch=row?row[5]:0;
+  h+=`<div class="panel lobby"><h2>${res===1?'Correct!':mine!=null?'Not quite':'Time’s up!'}</h2>${res===1&&s.mode==='gold'?(ch===1?(P.chest[s.qi]!=null?'<p class="muted" style="margin:0">Opening your chest…</p>':`<p style="margin:0;font-weight:800">Pick a chest</p><div class="chests">${[0,1,2].map(k=>`<button class="chest" data-a="lchest" data-k="${k}"><svg><use href="#chest"/></svg><span>Chest ${k+1}</span></button>`).join('')}</div>`):ch===2?`<p style="margin:0;font-weight:800">${esc(row[6])}</p>`:''):row&&row[6]?`<p style="margin:0;font-weight:800">${esc(row[6])}</p>`:'<p class="muted" style="margin:0">The correct answer is outlined below.</p>'}</div><div style="height:14px"></div>`;
+  h+=qPanel(q.q,q.code)+answersHTML(q.a,k=>k===ck?' right':k===mine?' picked':' dim',false)}
+ main.innerHTML=h}
+
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id,qc=b.closest('.qc'),qi=qc?+qc.dataset.qi:-1;
+ switch(a){
+ case 'home':go('home');break;
+ case 'new':{const s={id:uid(),title:'New set',time:30,questions:[blankQ()]};sets.push(s);save();go('edit',s.id);break}
+ case 'edit':go('edit',id);break;
+ case 'play':go('setup',id);break;
+ case 'dup':{const c=norm(JSON.parse(JSON.stringify(sets.find(x=>x.id===id))));c.title+=' (copy)';sets.push(c);save();home();break}
+ case 'del':if(b.dataset.sure){sets=sets.filter(x=>x.id!==id);save();home()}else{b.dataset.sure=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},2500)}break;
+ case 'export':go('io',id);break;
+ case 'import':go('io');break;
+ case 'sample':sets.push(sample());save();home();break;
+ case 'addq':cur.questions.push(blankQ());save();edit(cur.id);{const l=main.querySelectorAll('.qc');l[l.length-1].scrollIntoView({block:'start'});l[l.length-1].querySelector('textarea').focus({preventScroll:true})}break;
+ case 'up':case 'down':{const j=a==='up'?qi-1:qi+1,Q=cur.questions;[Q[qi],Q[j]]=[Q[j],Q[qi]];save();edit(cur.id);main.querySelectorAll('.qc')[j].scrollIntoView({block:'center'});break}
+ case 'delq':undoQ={id:cur.id,i:qi,q:cur.questions.splice(qi,1)[0]};save();edit(cur.id);toast('Question deleted',true);break;
+ case 'undo':if(undoQ){const s=sets.find(x=>x.id===undoQ.id);if(s){s.questions.splice(undoQ.i,0,undoQ.q);save();if(view==='edit'&&cur===s)edit(s.id)}undoQ=null}$('#toast').classList.remove('show');break;
+ case 'addp':opts.players.push('Player '+(opts.players.length+1));savePrefs();setup(setupId);break;
+ case 'rmp':opts.players.splice(+b.dataset.i,1);savePrefs();setup(setupId);break;
+ case 'mode':opts.mode=b.dataset.v;savePrefs();setup(setupId);break;
+ case 'start':start(id);window.scrollTo(0,0);break;
+ case 'ans':answer(+b.dataset.k);break;
+ case 'chest':pick(+b.dataset.k);break;
+ case 'next':next();break;
+ case 'ws':opts.ws=!opts.ws;savePrefs();if(view==='live'&&LV){LV.role==='host'?drawHost():drawPlayer(true)}else drawQ();break;
+ case 'host':clearInterval(tick);hostLive(id);break;
+ case 'join':go('home');joinScreen();break;
+ case 'lstart':case 'lnext':if(LV&&LV.role==='host')startQ();break;
+ case 'lreveal':if(LV&&LV.role==='host')reveal();break;
+ case 'lend':if(LV&&LV.role==='host')endLive();break;
+ case 'lans':playerAnswer(+b.dataset.k);break;
+ case 'lchest':playerChest(+b.dataset.k);break;
+ case 'fs':try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(err){}break;
+ case 'quit':end();break;
+ case 'copy':{const t=$('#exp');const fall=()=>{t.focus();t.select();b.textContent='Selected, press Ctrl+C'};try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Copied'},fall)}catch(err){fall()}break}
+ case 'doimport':doImport($('#imp').value);break;
+ }});
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA')fit(t);
+ if(t.dataset.p!=null){opts.players[+t.dataset.p]=t.value;savePrefs();return}
+ if(t.dataset.o){opts[t.dataset.o]=t.type==='checkbox'?t.checked:t.value;savePrefs();return}
+ const f=t.dataset.f;if(!f||view!=='edit')return;
+ if(f==='title')cur.title=t.value;else if(f==='time')cur.time=+t.value;
+ else{const qc=t.closest('.qc'),q=cur.questions[+qc.dataset.qi],j=+t.dataset.j;
+  if(f==='q')q.q=t.value;else if(f==='code')q.code=t.value;else if(f==='a')q.answers[j].t=t.value;
+  else if(f==='ac'){q.answers[j].code=t.checked;qc.querySelector(`textarea[data-j="${j}"]`).classList.toggle('codeta',t.checked)}
+  else if(f==='correct')q.correct=+t.value;else if(f==='qt')q.time=t.value===''?null:+t.value;
+  qc.querySelector('.warn').textContent=problem(q)}
+ save()});
+document.addEventListener('submit',e=>{if(e.target.id!=='jf')return;e.preventDefault();const c=$('#jc').value.trim().toLowerCase(),n=$('#jn').value.replace(/\s+/g,' ').trim().slice(0,20),w=$('#jf .warn');
+ if(!/^[a-z0-9]{5}$/.test(c)){w.textContent='Game codes are 5 letters and numbers.';return}if(!n){w.textContent='Enter a name so the host can see you.';return}
+ opts.nick=n;savePrefs();joinLive(c,n)});
+document.addEventListener('change',e=>{if(e.target.id!=='file')return;const f=e.target.files[0];if(!f)return;f.text().then(x=>{$('#imp').value=x;fit($('#imp'))})});
+const ins=(t,s)=>{if(!document.execCommand('insertText',false,s))t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))};
+document.addEventListener('keydown',e=>{const t=e.target;
+ if(t.classList&&t.classList.contains('codeta')&&!t.readOnly){const v=t.value,s=t.selectionStart,en=t.selectionEnd,ls=v.lastIndexOf('\n',s-1)+1;
+  if(e.key==='Tab'){e.preventDefault();
+   if(s===en&&!e.shiftKey)ins(t,'    ');
+   else{const stop=en>s&&v[en-1]==='\n'?en-1:en,le=v.indexOf('\n',stop),end=le<0?v.length:le;
+    const nb=v.slice(ls,end).split('\n').map(l=>e.shiftKey?l.replace(/^ {1,4}/,''):'    '+l).join('\n');
+    t.setSelectionRange(ls,end);ins(t,nb);t.setSelectionRange(ls,ls+nb.length)}}
+  else if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){const line=v.slice(ls,s);let ind=line.match(/^ */)[0];if(/[:{]\s*$/.test(line))ind+='    ';e.preventDefault();ins(t,'\n'+ind)}
+  else if(e.key==='Backspace'&&s===en&&s>ls&&/^ +$/.test(v.slice(ls,s))){const n=(s-ls)%4||4;e.preventDefault();t.setSelectionRange(s-n,s);if(!document.execCommand('delete'))t.setRangeText('',s-n,s,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}
+  return}
+ if(view==='live'&&LV&&LV.role==='player'&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&/^[1-4]$/.test(e.key)){const s=LV.st;if(s&&s.ph==='reveal'&&/^[1-3]$/.test(e.key))playerChest(+e.key-1);else playerAnswer(+e.key-1);return}
+ if(view!=='play'||!g||/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
+ if(g.phase==='q'&&/^[1-4]$/.test(e.key)){const k=+e.key-1;if(k<g.qs[g.i].order.length){e.preventDefault();answer(k)}}
+ else if(g.phase==='chest'&&g.picked==null&&/^[1-3]$/.test(e.key)){e.preventDefault();pick(+e.key-1)}
+ else if(g.phase!=='q'&&(e.key==='Enter'||e.key===' ')&&t.tagName!=='BUTTON'){e.preventDefault();next()}});
+home();
+}
+</script></body></html>
