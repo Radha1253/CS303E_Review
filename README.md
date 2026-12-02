@@ -1,4 +1,4 @@
-# Indent Quest
+# CS303E Review
 
 A Blooket-style quiz game for programming classes, where **indentation is visible**. Code in questions and answers is set in a monospace font with a guide line at every indent level, line numbers on question code, and a toggle that shows each space as a dot. That makes it useful for questions like "which version is indented correctly?" or "what does this loop print?"
 
@@ -15,7 +15,7 @@ The whole game is one file, `index.html`. There's no build step, no server to ru
 - **Answers can be plain text or code blocks.**
 - **Review screen.** After a pass-and-play game, every missed question is shown with the player's answer next to the correct one.
 - **Import and export** question sets as JSON.
-- **Starter set:** 20 CS 303E Exam 3 review questions covering files, exceptions (`try`/`except`/`else`/`finally`), selection and insertion sort, linear and binary search, modules and `__name__`, and classes with inheritance.
+- **Starter set:** 41 CS 303E Exam 3 review questions covering files, exceptions (`try`/`except`/`else`/`finally`), selection and insertion sort, linear and binary search, modules and `__name__`, and classes with inheritance.
 
 ## Hosting it (GitHub Pages)
 
