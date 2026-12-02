@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indent Quest</title>
+<title>CS303E Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -12,19 +12,19 @@
 :root{color-scheme:light dark;--bg:light-dark(#2347d6,#0d1a52);--bg2:light-dark(#1b39b3,#081238);--card:light-dark(#fff,#16245e);--ink:light-dark(#121a3a,#eef2ff);--mute:light-dark(#5a6488,#a9b4e0);--line:light-dark(#dfe4f5,#2a3a80);--field:light-dark(#f4f6fd,#0f1a4a);--soft:light-dark(#eef1fb,#22317a);--acc:#ffd23f;--code:#11131b;--y:#ffc93c;--b:#3cc0ff;--g:#43d17f;--r:#ff6b78}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:var(--bg2)}
-.logo{font:28px 'Titan One',sans-serif;color:var(--acc);background:none;border:0;padding:0;cursor:pointer}
+body{margin:0;background:var(--bg);background-image:radial-gradient(circle at 12% -5%,rgba(255,255,255,.18),transparent 42%),radial-gradient(circle at 95% 110%,rgba(255,210,63,.12),transparent 40%),radial-gradient(rgba(255,255,255,.07) 1.4px,transparent 1.6px);background-size:100% 100%,100% 100%,22px 22px;background-attachment:fixed;color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:5}
+.logo{font:28px 'Titan One',sans-serif;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-shadow:0 2px 0 rgba(0,0,0,.2)}.mark{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));transition:transform .2s}.logo:hover .mark{transform:rotate(-8deg)}
 .tag{opacity:.8;font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 90px}
 h1,h2{font-family:'Titan One',sans-serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(21px,2.6vw,26px)}
-.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(16px,2.5vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.2)}
+h1{font-size:clamp(32px,5vw,46px);text-shadow:0 3px 0 rgba(0,0,0,.16)}.panel h1,.panel h2{text-shadow:none}h2{font-size:clamp(21px,2.6vw,26px)}
+.panel{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2.5vw,28px);box-shadow:0 5px 0 rgba(0,0,0,.14),0 16px 34px rgba(5,14,70,.28)}.setc{transition:transform .15s,box-shadow .15s}.setc:hover{transform:translateY(-3px);box-shadow:0 8px 0 rgba(0,0,0,.14),0 22px 40px rgba(5,14,70,.32)}
 .btn{font:800 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:#fff;color:#16205a;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s;white-space:nowrap}
 .panel .btn{background:var(--soft);color:var(--ink)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
-.btn.pri,.panel .btn.pri{background:var(--acc);color:#2a2000}
+.btn.pri,.panel .btn.pri{background:linear-gradient(#ffdc5c,#ffc928);color:#2a2000;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #c79a00}.btn.pri:active{box-shadow:0 1px 0 #c79a00}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
 .btn.big{font-size:20px;padding:14px 28px;margin-top:22px}
@@ -46,7 +46,8 @@ label.ck input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .arow textarea{margin:0}.arow label.ck{margin:0}
 .sw{width:22px;height:22px;border-radius:6px;display:inline-block}
 /* code */
-pre.code{margin:0;background:var(--code);color:#e6e9f5;border-radius:12px;padding:14px 16px;font:16px/1.6 'JetBrains Mono',monospace;overflow-x:auto;counter-reset:n;text-align:left;width:100%}
+pre.code.nums::before{content:'';display:block;height:10px;width:44px;margin-bottom:12px;background:radial-gradient(circle at 5px 5px,#ff5f57 4.5px,transparent 5px),radial-gradient(circle at 20px 5px,#febc2e 4.5px,transparent 5px),radial-gradient(circle at 35px 5px,#28c840 4.5px,transparent 5px)}
+pre.code{margin:0;background:var(--code);color:#e6e9f5;border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font:16px/1.6 'JetBrains Mono',monospace;overflow-x:auto;counter-reset:n;text-align:left;width:100%}
 pre.code .ln{display:block;min-height:1.6em;white-space:pre}
 pre.nums .ln::before{counter-increment:n;content:counter(n);display:inline-block;width:2.2ch;margin-right:1.6ch;text-align:right;color:#5b6283}
 .ig{display:inline-block;white-space:pre;box-shadow:inset 1px 0 0 rgba(140,165,255,.4)}
@@ -55,20 +56,20 @@ pre.nums .ln::before{counter-increment:n;content:counter(n);display:inline-block
 /* play */
 .hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .turn{font:clamp(22px,3vw,30px)/1.1 'Titan One',sans-serif;color:var(--acc)}
-.chip{background:rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px;font-weight:800;white-space:nowrap}
 .chip.on{background:var(--acc);color:#2a2000}
 .scores{display:flex;gap:8px;flex-wrap:wrap}
 .bar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:14px 0 16px}
-.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .1s linear}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc928,#ffe27a);width:100%;border-radius:99px;transition:width .1s linear,background .3s}.bar i.low{background:linear-gradient(90deg,#ff4d5e,#ff8a95)}
 .q{font-size:clamp(20px,2.4vw,26px);font-weight:900;margin:0 0 14px;white-space:pre-wrap}
 .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:18px}
-.a{position:relative;text-align:left;border:0;border-radius:16px;padding:14px 14px 14px 56px;font:800 19px/1.35 Nunito,sans-serif;color:#151a2e;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.28);min-height:84px;display:flex;flex-direction:column;justify-content:center;transition:transform .1s,opacity .2s}
+.a{position:relative;text-align:left;border:0;border-radius:16px;padding:14px 14px 14px 56px;font:800 19px/1.35 Nunito,sans-serif;color:#151a2e;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 6px 0 rgba(0,0,0,.28);min-height:84px;display:flex;flex-direction:column;justify-content:center;transition:transform .1s,opacity .2s}
 .a:hover:not(:disabled){transform:translateY(-2px)}
 .a.c0{background:var(--y)}.a.c1{background:var(--b)}.a.c2{background:var(--g)}.a.c3{background:var(--r)}
-.a .key{position:absolute;left:12px;top:14px;width:32px;height:32px;border-radius:9px;background:rgba(0,0,0,.18);display:grid;place-items:center;font:17px 'Titan One',sans-serif}
+.a .key{position:absolute;left:12px;top:14px;width:32px;height:32px;border-radius:9px;background:rgba(0,0,0,.18);display:grid;place-items:center;font:17px 'Titan One',sans-serif;background:rgba(255,255,255,.5)}
 .a pre.code{font-size:15px}
 .a:disabled{cursor:default}
-.a.dim{opacity:.35}.a.right{outline:5px solid #fff;outline-offset:3px}.a.picked{opacity:.75;outline:4px dashed #fff;outline-offset:3px}
+.a.dim{opacity:.55;filter:saturate(.3)}.a.right::after,.a.picked::after{position:absolute;right:-10px;top:-12px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font:20px 'Titan One',sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.25)}.a.right::after{content:'✓';color:#1f9d55}.a.picked::after{content:'✕';color:#d9374a}.rise{animation:rise .3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}.a.right{outline:5px solid #fff;outline-offset:3px}.a.picked{opacity:.75;outline:4px dashed #fff;outline-offset:3px}
 .fb{margin-top:20px;text-align:center}
 .fb h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .chests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:560px;margin:14px auto 0}
@@ -100,7 +101,7 @@ div.a{cursor:default}
 @media(max-width:600px){.top .tag{display:none}.a{font-size:17px;min-height:70px}.chest{min-height:110px}.chest svg{width:54px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chest" viewBox="0 0 72 60"><rect x="6" y="24" width="60" height="32" rx="5" fill="#a8621c"/><rect x="6" y="24" width="60" height="7" fill="#7c4512"/><path d="M6 24v-6a14 14 0 0 1 14-14h32a14 14 0 0 1 14 14v6z" fill="#c98130"/><path d="M10 10h52" stroke="#e3a55a" stroke-width="3" stroke-linecap="round"/><rect x="30" y="20" width="12" height="16" rx="3" fill="#ffd23f"/><circle cx="36" cy="28" r="2.5" fill="#5a3108"/><rect x="6" y="52" width="60" height="4" fill="#5a3108" opacity=".5"/></symbol></svg>
-<header class="top"><button class="logo" data-a="home">Indent Quest</button><span class="tag">quiz games where whitespace counts</span></header>
+<header class="top"><button class="logo" data-a="home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd23f"/><rect x="7" y="9" width="13" height="3.4" rx="1.7" fill="#1b39b3"/><rect x="12" y="14.4" width="13" height="3.4" rx="1.7" fill="#1b39b3"/><rect x="12" y="19.8" width="8" height="3.4" rx="1.7" fill="#1b39b3"/></svg>CS303E Review</button><span class="tag">quiz games where whitespace counts</span></header>
 <main id="main"><p>Loading…</p></main>
 <div id="toast" role="status"><span id="tmsg"></span><button class="btn sm pri" data-a="undo">Undo</button></div>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -195,14 +196,14 @@ const qTime=q=>opts.timer==='set'?(q.time!=null?q.time:+g.set.time||0):+opts.tim
 function start(id){const s=sets.find(x=>x.id===id);let qs=s.questions.filter(q=>!problem(q)).map(q=>{const idx=[0,1,2,3].filter(j=>q.answers[j].t.trim());return{...q,order:opts.shA?shuf(idx):idx}});
  if(opts.shQ)qs=shuf(qs);g={set:s,qs,i:0,phase:'q',players:opts.players.map((n,i)=>({name:n.trim()||'Player '+(i+1),score:0,right:0,asked:0,streak:0})),missed:[]};view='play';showQ()}
 function showQ(){clearInterval(tick);g.phase='q';g.choice=null;g.msg='';const q=g.qs[g.i];g.T=qTime(q);g.t0=performance.now();drawQ();
- if(g.T)tick=setInterval(()=>{if(g.phase!=='q')return clearInterval(tick);const left=1-(performance.now()-g.t0)/(g.T*1000),b=$('#bar');if(b)b.style.width=Math.max(0,left*100)+'%';if(left<=0)answer(-1)},100)}
+ if(g.T)tick=setInterval(()=>{if(g.phase!=='q')return clearInterval(tick);const left=1-(performance.now()-g.t0)/(g.T*1000),b=$('#bar');if(b){b.style.width=Math.max(0,left*100)+'%';b.classList.toggle('low',left<.25)}if(left<=0)answer(-1)},100)}
 function hud(){const p=cp(),gold=opts.mode==='gold';return `<div class="hud"><span class="turn">${g.players.length>1?esc(p.name)+'’s turn':esc(p.name)}</span><span class="chip">Q ${g.i+1} of ${g.qs.length}</span><span style="flex:1"></span><button class="btn sm ghost" data-a="ws" aria-pressed="${opts.ws}">${opts.ws?'Hide':'Show'} spaces</button><button class="btn sm ghost" data-a="fs">Full screen</button><button class="btn sm ghost" data-a="quit">End game</button></div>
  <div class="scores">${g.players.map((x,i)=>`<span class="chip${x===p?' on':''}">${esc(x.name)} · ${fmt(x.score)}${gold?' gold':''}</span>`).join('')}</div>`}
 function drawQ(){const q=g.qs[g.i],done=g.phase!=='q';
  const left=g.T?Math.max(0,1-(performance.now()-g.t0)/(g.T*1000)):0;
  main.innerHTML=hud()+(g.T?`<div class="bar"><i id="bar" style="width:${(done?g.left:left)*100}%"></i></div>`:'<div style="height:16px"></div>')
  +`<div class="panel">${q.q.trim()?`<p class="q">${esc(q.q)}</p>`:''}${q.code.trim()?codeHTML(q.code,true):''}</div>
- <div class="ans">${q.order.map((j,k)=>{const a=q.answers[j];let c='';if(done)c=j===q.correct?' right':k===g.choice?' picked':' dim';return `<button class="a c${k}${c}" data-a="ans" data-k="${k}" ${done?'disabled':''}><span class="key">${k+1}</span>${a.code?codeHTML(a.t,false):`<span>${esc(a.t)}</span>`}</button>`}).join('')}</div>
+ <div class="ans${done?'':' rise'}">${q.order.map((j,k)=>{const a=q.answers[j];let c='';if(done)c=j===q.correct?' right':k===g.choice?' picked':' dim';return `<button class="a c${k}${c}" data-a="ans" data-k="${k}" ${done?'disabled':''}><span class="key">${k+1}</span>${a.code?codeHTML(a.t,false):`<span>${esc(a.t)}</span>`}</button>`}).join('')}</div>
  ${done?`<div class="fb panel">${fbHTML()}</div>`:''}`;
  const n=$('#next');if(n)n.focus({preventScroll:true})}
 function fbHTML(){const q=g.qs[g.i],right=g.choice>=0&&q.order[g.choice]===q.correct,last=g.i>=g.qs.length-1;
@@ -309,7 +310,7 @@ const unitOf=m=>m==='gold'?'gold':'pts';
 const boardHTML=(rows,mode)=>rows.length?`<div class="podium">${rows.map(([n,score,msg],i)=>`<div class="panel pl" style="text-align:left"><span class="place">${i+1}</span><div><b style="font-size:19px">${esc(n)}</b>${msg?`<div class="muted">${esc(msg)}</div>`:''}</div><span class="pts">${fmt(score)} ${unitOf(mode)}</span></div>`).join('')}</div>`:'<p class="muted">No players yet.</p>';
 const answersHTML=(items,cls,btn)=>`<div class="ans">${items.map((a,k)=>{const tag=btn?'button':'div';return `<${tag} class="a c${k}${cls(k)}"${btn?` data-a="lans" data-k="${k}"`:''}><span class="key">${k+1}</span>${a.c?codeHTML(a.t,false):`<span>${esc(a.t)}</span>`}</${tag}>`}).join('')}</div>`;
 const qPanel=(text,code)=>`<div class="panel">${String(text).trim()?`<p class="q">${esc(text)}</p>`:''}${String(code).trim()?codeHTML(code,true):''}</div>`;
-function upHost(){const H=LV;if(!live()||H.role!=='host'||H.ph!=='q')return;const b=$('#hbar'),t=$('#htime');const left=Math.max(0,H.end-performance.now());if(b)b.style.width=(left/(H.T*1000)*100)+'%';if(t)t.textContent=Math.ceil(left/1000)}
+function upHost(){const H=LV;if(!live()||H.role!=='host'||H.ph!=='q')return;const b=$('#hbar'),t=$('#htime');const left=Math.max(0,H.end-performance.now());if(b){b.style.width=(left/(H.T*1000)*100)+'%';b.classList.toggle('low',left<H.T*250)}if(t)t.textContent=Math.ceil(left/1000)}
 function drawHost(){const H=LV;if(!live()||H.role!=='host')return;const q=H.qs[H.qi],on=[...H.online],rows=[...H.P.values()].sort((a,b)=>b.score-a.score);
  let h=`<div class="hud"><span class="turn">Code: ${H.code.toUpperCase()}</span><span class="chip">${on.length} player${on.length===1?'':'s'}</span>${H.ph==='q'||H.ph==='reveal'?`<span class="chip">Q ${H.qi+1} of ${H.qs.length}</span>`:''}<span style="flex:1"></span><button class="btn sm ghost" data-a="ws">${opts.ws?'Hide':'Show'} spaces</button><button class="btn sm ghost" data-a="fs">Full screen</button>${H.ph!=='end'?'<button class="btn sm ghost" data-a="lend">End game</button>':''}</div>${H.err?`<p class="warn">${esc(H.err)}</p>`:''}`;
  if(H.ph==='lobby')h+=`<div class="panel lobby" style="margin-top:14px"><p style="margin:0;font-weight:800">Players: open this page, tap <b>Join live game</b>, and enter</p><div class="bigcode">${H.code.toUpperCase()}</div><div class="names">${on.length?on.map(p=>`<span class="chip pn">${esc(H.P.get(p).name)}</span>`).join(''):'<span class="muted">Waiting for players…</span>'}</div><button class="btn pri big" data-a="lstart">Start game</button></div>`;
