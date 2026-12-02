@@ -7,19 +7,19 @@
       "code": "total = 0\nfor text in [\"7\", \"x\", \"3\"]:\n    try:\n        total += int(text)\n    except ValueError:\n        print(\"skip\")\nprint(total)",
       "answers": [
         {
-          "t": "skip\n10",
-          "code": true
-        },
-        {
           "t": "10",
           "code": true
         },
         {
           "t": "skip\n7",
           "code": true
+        },
+        {
+          "t": "skip\n10",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -27,23 +27,23 @@
       "code": "nums = [\"4\", \"five\", \"6\"]\ntotal = 0\ntry:\n    for n in nums:\n        total += int(n)\nexcept ValueError:\n    print(\"stopped\")\nprint(total)",
       "answers": [
         {
-          "t": "stopped\n4",
-          "code": true
-        },
-        {
-          "t": "stopped\n10",
-          "code": true
-        },
-        {
           "t": "4",
           "code": true
         },
         {
           "t": "stopped\n0",
           "code": true
+        },
+        {
+          "t": "stopped\n4",
+          "code": true
+        },
+        {
+          "t": "stopped\n10",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -51,7 +51,7 @@
       "code": "def convert(x):\n    try:\n        n = int(x)\n    except ValueError:\n        print(\"E\")\n        return 0\n    else:\n        print(\"ok\")\n        return n\n    finally:\n        print(\"F\")\n\nprint(convert(\"hi\"))",
       "answers": [
         {
-          "t": "E\nF\n0",
+          "t": "E\n0\nF",
           "code": true
         },
         {
@@ -59,7 +59,7 @@
           "code": true
         },
         {
-          "t": "E\n0\nF",
+          "t": "E\nF\n0",
           "code": true
         },
         {
@@ -67,7 +67,7 @@
           "code": true
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -75,11 +75,11 @@
       "code": "",
       "answers": [
         {
-          "t": "Only when the try block raises no exception",
+          "t": "Only when an exception is caught",
           "code": false
         },
         {
-          "t": "Only when an exception is caught",
+          "t": "Only when the try block raises no exception",
           "code": false
         },
         {
@@ -91,7 +91,7 @@
           "code": false
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -99,23 +99,23 @@
       "code": "",
       "answers": [
         {
-          "t": "\"a\"",
-          "code": false
-        },
-        {
           "t": "\"w\"",
           "code": false
         },
         {
-          "t": "\"r\"",
+          "t": "\"a\"",
           "code": false
         },
         {
           "t": "\"x\"",
           "code": false
+        },
+        {
+          "t": "\"r\"",
+          "code": false
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -123,11 +123,11 @@
       "code": "",
       "answers": [
         {
-          "t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n        f.write(\"\\n\")",
+          "t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n    f.write(\"\\n\")",
           "code": true
         },
         {
-          "t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n    f.write(\"\\n\")",
+          "t": "with open(\"out.txt\", \"w\") as f:\n    for w in [\"a\", \"b\"]:\n        f.write(w)\n        f.write(\"\\n\")",
           "code": true
         },
         {
@@ -135,7 +135,7 @@
           "code": true
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -143,7 +143,7 @@
       "code": "",
       "answers": [
         {
-          "t": "FileNotFoundError",
+          "t": "ValueError",
           "code": false
         },
         {
@@ -151,7 +151,7 @@
           "code": false
         },
         {
-          "t": "ValueError",
+          "t": "FileNotFoundError",
           "code": false
         },
         {
@@ -159,7 +159,7 @@
           "code": false
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -167,7 +167,7 @@
       "code": "def mystery(a):\n    for i in range(1, len(a)):\n        key = a[i]\n        j = i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key",
       "answers": [
         {
-          "t": "Insertion sort",
+          "t": "Linear search",
           "code": false
         },
         {
@@ -175,15 +175,15 @@
           "code": false
         },
         {
-          "t": "Binary search",
+          "t": "Insertion sort",
           "code": false
         },
         {
-          "t": "Linear search",
+          "t": "Binary search",
           "code": false
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -191,23 +191,23 @@
       "code": "",
       "answers": [
         {
-          "t": "[1, 3, 8, 5]",
-          "code": true
-        },
-        {
           "t": "[3, 5, 8, 1]",
           "code": true
         },
         {
-          "t": "[1, 5, 3, 8]",
+          "t": "[1, 3, 8, 5]",
           "code": true
         },
         {
           "t": "[1, 3, 5, 8]",
           "code": true
+        },
+        {
+          "t": "[1, 5, 3, 8]",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -215,23 +215,23 @@
       "code": "",
       "answers": [
         {
-          "t": "[2, 4, 5, 1]",
-          "code": true
-        },
-        {
-          "t": "[1, 2, 4, 5]",
-          "code": true
-        },
-        {
           "t": "[2, 5, 4, 1]",
           "code": true
         },
         {
           "t": "[1, 5, 4, 2]",
           "code": true
+        },
+        {
+          "t": "[2, 4, 5, 1]",
+          "code": true
+        },
+        {
+          "t": "[1, 2, 4, 5]",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -239,19 +239,19 @@
       "code": "",
       "answers": [
         {
-          "t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n    return False",
-          "code": true
-        },
-        {
           "t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n        return False",
           "code": true
         },
         {
           "t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n        else:\n            return False",
           "code": true
+        },
+        {
+          "t": "def contains(lst, target):\n    for x in lst:\n        if x == target:\n            return True\n    return False",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -263,7 +263,7 @@
           "code": true
         },
         {
-          "t": "16, 23",
+          "t": "12, 16, 23",
           "code": true
         },
         {
@@ -271,7 +271,7 @@
           "code": true
         },
         {
-          "t": "12, 16, 23",
+          "t": "16, 23",
           "code": true
         }
       ],
@@ -283,11 +283,11 @@
       "code": "",
       "answers": [
         {
-          "t": "The list isn't sorted",
+          "t": "The list has an even length",
           "code": false
         },
         {
-          "t": "The list has an even length",
+          "t": "Binary search only works on strings",
           "code": false
         },
         {
@@ -295,11 +295,11 @@
           "code": false
         },
         {
-          "t": "Binary search only works on strings",
+          "t": "The list isn't sorted",
           "code": false
         }
       ],
-      "correct": 0,
+      "correct": 3,
       "time": null
     },
     {
@@ -307,23 +307,23 @@
       "code": "# helper.py\nprint(\"loading helper\")\n\ndef greet():\n    return \"hi\"\n\nif __name__ == \"__main__\":\n    print(\"helper main\")\n\n# main.py\nimport helper\nprint(helper.greet())",
       "answers": [
         {
-          "t": "loading helper\nhi",
-          "code": true
-        },
-        {
           "t": "loading helper\nhelper main\nhi",
           "code": true
         },
         {
-          "t": "hi",
+          "t": "loading helper\nhi",
           "code": true
         },
         {
           "t": "hi\nloading helper",
           "code": true
+        },
+        {
+          "t": "hi",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -331,11 +331,7 @@
       "code": "",
       "answers": [
         {
-          "t": "\"__main__\"",
-          "code": true
-        },
-        {
-          "t": "\"helper\"",
+          "t": "None",
           "code": true
         },
         {
@@ -343,11 +339,15 @@
           "code": true
         },
         {
-          "t": "None",
+          "t": "\"helper\"",
+          "code": true
+        },
+        {
+          "t": "\"__main__\"",
           "code": true
         }
       ],
-      "correct": 0,
+      "correct": 3,
       "time": null
     },
     {
@@ -355,11 +355,11 @@
       "code": "",
       "answers": [
         {
-          "t": "def __init__(self, name):\n    self.name = name\n    self.players = []",
+          "t": "def __init__(self, name):\n    name = name\n    players = []",
           "code": true
         },
         {
-          "t": "def __init__(self, name):\n    name = name\n    players = []",
+          "t": "def __init__(self, name):\n    self.name = name\n    self.players = []",
           "code": true
         },
         {
@@ -367,7 +367,7 @@
           "code": true
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -375,7 +375,7 @@
       "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n\ndef bump(self):\n    self.n += 1\n\nc = Counter()\nc.bump()",
       "answers": [
         {
-          "t": "AttributeError: c has no bump method",
+          "t": "c.n stays 0, no error",
           "code": false
         },
         {
@@ -383,15 +383,15 @@
           "code": false
         },
         {
-          "t": "IndentationError",
+          "t": "AttributeError: c has no bump method",
           "code": false
         },
         {
-          "t": "c.n stays 0, no error",
+          "t": "IndentationError",
           "code": false
         }
       ],
-      "correct": 0,
+      "correct": 2,
       "time": null
     },
     {
@@ -399,23 +399,23 @@
       "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return \"Dog: \" + self.name\n\nd = Dog(\"Rex\")\nprint(d)",
       "answers": [
         {
-          "t": "Dog: Rex",
-          "code": true
-        },
-        {
-          "t": "<__main__.Dog object at 0x...>",
-          "code": true
-        },
-        {
           "t": "Rex",
+          "code": true
+        },
+        {
+          "t": "Dog: Rex",
           "code": true
         },
         {
           "t": "Error",
           "code": false
+        },
+        {
+          "t": "<__main__.Dog object at 0x...>",
+          "code": true
         }
       ],
-      "correct": 0,
+      "correct": 1,
       "time": null
     },
     {
@@ -423,11 +423,11 @@
       "code": "class Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amt):\n        self.balance += amt\n\nclass Capped(Account):\n    def deposit(self, amt):\n        if amt <= 100:\n            super().deposit(amt)\n        else:\n            super().deposit(100)\n\nc = Capped()\nc.deposit(50)\nc.deposit(500)\nprint(c.balance)",
       "answers": [
         {
-          "t": "150",
+          "t": "550",
           "code": true
         },
         {
-          "t": "550",
+          "t": "50",
           "code": true
         },
         {
@@ -435,21 +435,17 @@
           "code": true
         },
         {
-          "t": "50",
+          "t": "150",
           "code": true
         }
       ],
-      "correct": 0,
+      "correct": 3,
       "time": null
     },
     {
       "q": "Cat's body is only pass. What does this print?",
       "code": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    pass\n\nprint(Cat().speak())",
       "answers": [
-        {
-          "t": "...",
-          "code": true
-        },
         {
           "t": "Error: Cat has no speak method",
           "code": false
@@ -459,11 +455,519 @@
           "code": true
         },
         {
+          "t": "...",
+          "code": true
+        },
+        {
           "t": "pass",
           "code": true
         }
       ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "colors.txt has three lines: red, green, blue (each ends with a newline). What prints?",
+      "code": "count = 0\nwith open(\"colors.txt\", \"r\") as f:\n    for line in f:\n        if \"e\" in line:\n            count += 1\nprint(count)",
+      "answers": [
+        {
+          "t": "1",
+          "code": true
+        },
+        {
+          "t": "2",
+          "code": true
+        },
+        {
+          "t": "3",
+          "code": true
+        },
+        {
+          "t": "0",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "Same colors.txt. What prints?",
+      "code": "with open(\"colors.txt\", \"r\") as f:\n    for line in f:\n        print(line)",
+      "answers": [
+        {
+          "t": "Error",
+          "code": false
+        },
+        {
+          "t": "red green blue",
+          "code": true
+        },
+        {
+          "t": "red\n\ngreen\n\nblue\n",
+          "code": true
+        },
+        {
+          "t": "red\ngreen\nblue",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "What does int(\"3.5\") do?",
+      "code": "",
+      "answers": [
+        {
+          "t": "Returns 3",
+          "code": false
+        },
+        {
+          "t": "Returns 4",
+          "code": false
+        },
+        {
+          "t": "Raises ValueError",
+          "code": false
+        },
+        {
+          "t": "Raises TypeError",
+          "code": false
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "try:\n    x = 10 / int(\"0\")\nexcept ValueError:\n    print(\"V\")\nexcept ZeroDivisionError:\n    print(\"Z\")\nprint(\"end\")",
+      "answers": [
+        {
+          "t": "V\nend",
+          "code": true
+        },
+        {
+          "t": "Z\nV\nend",
+          "code": true
+        },
+        {
+          "t": "Z\nend",
+          "code": true
+        },
+        {
+          "t": "end",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "What happens?",
+      "code": "try:\n    print(int(\"abc\"))\nexcept ZeroDivisionError:\n    print(\"caught\")\nprint(\"after\")",
+      "answers": [
+        {
+          "t": "caught\nafter",
+          "code": true
+        },
+        {
+          "t": "caught",
+          "code": true
+        },
+        {
+          "t": "It crashes with a ValueError and prints nothing",
+          "code": false
+        },
+        {
+          "t": "after",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "try:\n    print(\"A\")\nexcept ValueError:\n    print(\"B\")\nfinally:\n    print(\"C\")",
+      "answers": [
+        {
+          "t": "A",
+          "code": true
+        },
+        {
+          "t": "A\nC\nB",
+          "code": true
+        },
+        {
+          "t": "A\nB\nC",
+          "code": true
+        },
+        {
+          "t": "A\nC",
+          "code": true
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "What happens?",
+      "code": "name, age = \"Mo,19\".split(\",\")\nprint(age + 1)",
+      "answers": [
+        {
+          "t": "\"191\"",
+          "code": true
+        },
+        {
+          "t": "ValueError",
+          "code": false
+        },
+        {
+          "t": "20",
+          "code": true
+        },
+        {
+          "t": "TypeError",
+          "code": false
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "notes.txt contains \"old\" followed by a newline. What does it contain after this runs?",
+      "code": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"new\")",
+      "answers": [
+        {
+          "t": "new",
+          "code": true
+        },
+        {
+          "t": "new\nold",
+          "code": true
+        },
+        {
+          "t": "oldnew",
+          "code": true
+        },
+        {
+          "t": "old\nnew",
+          "code": true
+        }
+      ],
       "correct": 0,
+      "time": null
+    },
+    {
+      "q": "In selection sort, the outer loop is for start in range(len(values) - 1). How many times does it run for a list of 5 values?",
+      "code": "",
+      "answers": [
+        {
+          "t": "3",
+          "code": false
+        },
+        {
+          "t": "25",
+          "code": false
+        },
+        {
+          "t": "5",
+          "code": false
+        },
+        {
+          "t": "4",
+          "code": false
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "Insertion sort (the mystery function) runs on a list that is already sorted. How many times does the body of its while loop run?",
+      "code": "",
+      "answers": [
+        {
+          "t": "It loops forever",
+          "code": false
+        },
+        {
+          "t": "0 times",
+          "code": false
+        },
+        {
+          "t": "n² times",
+          "code": false
+        },
+        {
+          "t": "Once per element",
+          "code": false
+        }
+      ],
+      "correct": 1,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "def find(lst, t):\n    idx = -1\n    for i in range(len(lst)):\n        if lst[i] == t:\n            idx = i\n    return idx\n\nprint(find([3, 7, 3, 9], 3))",
+      "answers": [
+        {
+          "t": "3",
+          "code": true
+        },
+        {
+          "t": "-1",
+          "code": true
+        },
+        {
+          "t": "0",
+          "code": true
+        },
+        {
+          "t": "2",
+          "code": true
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "Binary search for 5 in [1, 4, 7, 10, 13, 16, 19]. Which values get compared, in order, before it gives up? (mid = (low + high) // 2)",
+      "code": "",
+      "answers": [
+        {
+          "t": "1, 4, 7",
+          "code": true
+        },
+        {
+          "t": "10, 7, 4",
+          "code": true
+        },
+        {
+          "t": "10, 4, 7",
+          "code": true
+        },
+        {
+          "t": "10, 4",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "A sorted list has 16 values. At most how many values does binary search compare before it finds the target or gives up?",
+      "code": "",
+      "answers": [
+        {
+          "t": "5",
+          "code": false
+        },
+        {
+          "t": "16",
+          "code": false
+        },
+        {
+          "t": "4",
+          "code": false
+        },
+        {
+          "t": "8",
+          "code": false
+        }
+      ],
+      "correct": 0,
+      "time": null
+    },
+    {
+      "q": "What happens?",
+      "code": "i = 0\nwhile i < 3:\n    print(i)\ni += 1",
+      "answers": [
+        {
+          "t": "Nothing prints",
+          "code": false
+        },
+        {
+          "t": "0\n1\n2",
+          "code": true
+        },
+        {
+          "t": "It prints 0 forever",
+          "code": false
+        },
+        {
+          "t": "0\n1\n2\n3",
+          "code": true
+        }
+      ],
+      "correct": 2,
+      "time": null
+    },
+    {
+      "q": "After import math, which call works?",
+      "code": "",
+      "answers": [
+        {
+          "t": "math(sqrt(16))",
+          "code": true
+        },
+        {
+          "t": "math.sqrt(16)",
+          "code": true
+        },
+        {
+          "t": "sqrt(16)",
+          "code": true
+        },
+        {
+          "t": "import.math.sqrt(16)",
+          "code": true
+        }
+      ],
+      "correct": 1,
+      "time": null
+    },
+    {
+      "q": "tools.py and main.py are in the same folder. You run main.py. What prints?",
+      "code": "# tools.py\nprint(\"hi from tools\")\nx = 5\n\n# main.py\nimport tools\nimport tools\nprint(tools.x)",
+      "answers": [
+        {
+          "t": "hi from tools\n5",
+          "code": true
+        },
+        {
+          "t": "5\nhi from tools",
+          "code": true
+        },
+        {
+          "t": "hi from tools\nhi from tools\n5",
+          "code": true
+        },
+        {
+          "t": "5",
+          "code": true
+        }
+      ],
+      "correct": 0,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "class Box:\n    def __init__(self):\n        self.items = []\n\n    def add(self, x):\n        self.items.append(x)\n\na = Box()\nb = Box()\na.add(1)\na.add(2)\nb.add(3)\nprint(len(a.items), len(b.items))",
+      "answers": [
+        {
+          "t": "2 3",
+          "code": true
+        },
+        {
+          "t": "3 3",
+          "code": true
+        },
+        {
+          "t": "1 1",
+          "code": true
+        },
+        {
+          "t": "2 1",
+          "code": true
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "What happens?",
+      "code": "class Greeter:\n    def hello():\n        return \"hi\"\n\ng = Greeter()\nprint(g.hello())",
+      "answers": [
+        {
+          "t": "TypeError: hello() takes 0 arguments but 1 was given",
+          "code": false
+        },
+        {
+          "t": "None",
+          "code": true
+        },
+        {
+          "t": "AttributeError",
+          "code": false
+        },
+        {
+          "t": "hi",
+          "code": true
+        }
+      ],
+      "correct": 0,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "class A:\n    pass\n\nclass B(A):\n    pass\n\nb = B()\nprint(isinstance(b, A))",
+      "answers": [
+        {
+          "t": "B",
+          "code": true
+        },
+        {
+          "t": "Error",
+          "code": false
+        },
+        {
+          "t": "False",
+          "code": true
+        },
+        {
+          "t": "True",
+          "code": true
+        }
+      ],
+      "correct": 3,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\nclass Square(Shape):\n    def __init__(self, side):\n        super().__init__(\"square\")\n        self.side = side\n\n    def area(self):\n        return self.side ** 2\n\ns = Square(3)\nprint(s.name, s.area())",
+      "answers": [
+        {
+          "t": "square 9",
+          "code": true
+        },
+        {
+          "t": "square 6",
+          "code": true
+        },
+        {
+          "t": "AttributeError",
+          "code": false
+        },
+        {
+          "t": "3 9",
+          "code": true
+        }
+      ],
+      "correct": 0,
+      "time": null
+    },
+    {
+      "q": "What does this print?",
+      "code": "class Vehicle:\n    def describe(self):\n        return \"vehicle\"\n\nclass Bike(Vehicle):\n    def describe(self):\n        return \"bike, a \" + super().describe()\n\nprint(Bike().describe())",
+      "answers": [
+        {
+          "t": "vehicle",
+          "code": true
+        },
+        {
+          "t": "bike, a vehicle",
+          "code": true
+        },
+        {
+          "t": "RecursionError",
+          "code": false
+        },
+        {
+          "t": "bike, a bike",
+          "code": true
+        }
+      ],
+      "correct": 1,
       "time": null
     }
   ]
